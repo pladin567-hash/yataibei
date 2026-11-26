@@ -2,7 +2,6 @@ from contextlib import contextmanager
 import csv
 import hashlib
 import io
-import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -98,70 +97,44 @@ class SnapshotTests(unittest.TestCase):
             self.assertIn("数据版本变化", review.render(git, baseline, [snapshot]))
 
 
-class PromotionTests(unittest.TestCase):
+class ReportPermissionsTests(unittest.TestCase):
     def setUp(self):
-        self.github = Mock()
-        self.git = Mock()
-        self.sha = "f" * 40
-        self.main_sha = "a" * 40
-        self.git.has_commit.return_value = True
-        self.git.text.return_value = self.main_sha
-        self.members = [{"login": name, "permissions": {"push": True}} for name in review.SETTINGS["reviewers"]]
-        self.rule = {"type": "pull_request", "parameters": {
-            "required_approving_review_count": 3, "dismiss_stale_reviews_on_push": True,
-        }}
-        self.draft = {"number": 7, "draft": True, "head": {"ref": "三号", "sha": self.sha},
-                      "user": {"login": "xxby-cmd"}, "title": "实验"}
+        self.github = review.GitHub("team/sample", "test-token", "https://api.github.com")
 
-    def get_pages(self, path):
-        return {"/rules/branches/main": [self.rule], "/collaborators": self.members}[path]
+    def test_block_every_write_except_comparison_comments_before_sending(self):
+        self.github.opener = Mock()
+        for path, method in (
+            ("/pulls/7/merge", "PUT"),
+            ("/pulls/7", "PATCH"),
+            ("/pulls/7/reviews", "POST"),
+            ("/pulls", "POST"),
+            ("/git/refs/heads/main", "PATCH"),
+        ):
+            with self.subTest(path=path, method=method):
+                with self.assertRaisesRegex(ValueError, "can only write comparison comments"):
+                    self.github.request(path, method, {})
+        self.github.opener.open.assert_not_called()
 
-    def test_missing_protection_does_not_close_drafts_or_open_final(self):
-        self.github.pages.return_value = []
-        with patch.dict(os.environ, {"GITHUB_ACTOR": "xxby-cmd"}):
-            with self.assertRaisesRegex(RuntimeError, "needs an active ruleset"):
-                review.publish_final(self.git, self.github, "三号", self.sha, True)
-        self.github.request.assert_not_called()
-
-    def test_reviewers_are_exactly_the_three_members(self):
-        self.members.append({"login": "other", "permissions": {"push": True}})
-        self.github.pages.side_effect = self.get_pages
-        with self.assertRaisesRegex(RuntimeError, "do not match"):
-            review.check_approval_rules(self.github)
-
-    def test_create_reuses_the_personal_branch_and_retains_old_pr(self):
-        self.github.pages.side_effect = self.get_pages
-        self.github.open_proposals.return_value = [self.draft]
-        self.github.request.side_effect = [
-            ({"commit": {"sha": self.main_sha}}, ""),
-            ({"object": {"sha": self.sha}}, ""),
-            ({}, ""),
-            ({"number": 8, "head": {"sha": self.sha}, "html_url": "https://example.invalid/pull/8"}, ""),
+    def test_updates_the_bot_comment_and_preserves_team_comments(self):
+        comments = [
+            {"id": 7, "user": {"login": "member"}, "body": review.MARKER + "\n讨论记录"},
+            {"id": 8, "user": {"login": "github-actions[bot]"}, "body": review.MARKER + "\n旧对照"},
         ]
-        with patch.dict(os.environ, {"GITHUB_ACTOR": "xxby-cmd"}):
-            with patch.object(review, "verify_data", return_value=10), patch("builtins.print"):
-                review.publish_final(self.git, self.github, "三号", self.sha, True)
-        self.github.request.assert_any_call("/pulls/7", "PATCH", {"state": "closed"})
-        path, method, body = self.github.request.call_args.args
-        self.assertEqual((path, method, body["head"], body["base"]), ("/pulls", "POST", "三号", "main"))
-        self.assertIn("#7", body["body"])
-        self.assertIn(self.sha, body["body"])
+        body = review.MARKER + "\n新对照"
+        with patch.object(self.github, "pages", return_value=comments):
+            with patch.object(self.github, "request") as write:
+                self.github.update_report(1, body)
+        write.assert_called_once_with("/issues/comments/8", "PATCH", {"body": body})
 
-    def test_reopens_draft_if_opening_final_fails(self):
-        self.github.pages.side_effect = self.get_pages
-        self.github.open_proposals.side_effect = [[self.draft], []]
-        self.github.request.side_effect = [
-            ({"commit": {"sha": self.main_sha}}, ""),
-            ({"object": {"sha": self.sha}}, ""),
-            ({}, ""),
-            RuntimeError("permission denied"),
-            ({}, ""),
+    def test_includes_open_proposals_for_all_three_personal_branches(self):
+        pulls = [
+            {"head": {"ref": branch, "repo": {"full_name": "team/sample"}}}
+            for branch in ["一号", "二号", "三号", "other"]
         ]
-        with patch.dict(os.environ, {"GITHUB_ACTOR": "xxby-cmd"}):
-            with patch.object(review, "verify_data", return_value=10):
-                with self.assertRaisesRegex(RuntimeError, "permission denied"):
-                    review.publish_final(self.git, self.github, "三号", self.sha, True)
-        self.github.request.assert_called_with("/pulls/7", "PATCH", {"state": "open"})
+        pulls.append({"head": {"ref": "一号", "repo": {"full_name": "fork/sample"}}})
+        with patch.object(self.github, "pages", return_value=pulls):
+            result = self.github.open_proposals()
+        self.assertEqual([pull["head"]["ref"] for pull in result], ["一号", "二号", "三号"])
 
 
 if __name__ == "__main__":

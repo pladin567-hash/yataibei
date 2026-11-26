@@ -30,10 +30,14 @@
 
 `main` 放三人确认后的论文和代码。`一号`、`二号`、`三号` 各保留一条个人分支。
 
+> **团队强制规则**
+>
+> 人工合并主分支。三人晚上讨论并确认同一个定稿提交后，由一名成员本人在 GitHub 手动合并。AI、脚本和自动化只能整理获授权的个人分支、维护草稿和检查结果，严禁代批、将草稿转为可审核、直接推送 `main`、合并 PR 或开启自动合并。完整规则见 [AGENTS.md](AGENTS.md)。
+
 1. 开始一轮讨论前，先在自己的分支同步最新 `main`。改完一个实验版本就单独提交并推送，例如「第一问 v1」「第一问 v2」「第二问 v1」。已有草稿 PR 会随推送更新。用新提交继续修改可保留旧版的记录。
 2. 在 GitHub 向 `main` 开一份草稿 PR。`Commits` 页列出各次提交。点对应提交查看这一次的差异，再点 `Browse files` 可查看当时的文件版本。`Files changed` 显示分支当前相对 `main` 的差异。
 3. 晚上讨论各版后，把选中的段落、参数和代码整理到其中一条已有个人分支的最后一条提交。提交名可用「晚间定稿」，并记录所采用的来源提交。混合方案时，把未采用的内容恢复到选定版本，用新提交保存结果。
-4. 定稿流程启用后，在 GitHub Actions 手动运行「创建定稿 PR」，填写个人分支和定稿提交的完整 SHA。若该分支仍有草稿 PR，勾选关闭原草稿。旧 PR 的讨论和提交链接会随定稿 PR 留档。三人在新 PR 上分别点 `Approve`，符合分支规则后由一人手动合并。
+4. 三人在原 PR 确认同一个定稿提交（提交 SHA）。由一名成员本人点 `Ready for review`，核对 `Files changed` 和最新提交，手动点 `Merge pull request` 并确认。定稿后又有推送时，三人重新核对新提交。
 
 ### 方案自动对照
 
@@ -42,13 +46,11 @@
 - Markdown 与 LaTeX 按标题识别段落。Word 和其他二进制文件可比较是否修改了同一文件。
 - JSON 与 TOML 按字段对照参数值。数据清单按附件编号显示文件名、版本和 SHA-256 变化，工作簿改动也进入报告。
 - 两个快照对同一处给出不同结果时，评论会列出各自的提交。不同个人分支同时更改数据与参数时，会提示使用同一数据版本复跑。模型优劣由实际实验结果决定。
-- 定稿流程会核对选定提交里的 10 个 XLSB 与数据清单完全对应，再核对 SHA-256。仓库尚未约定通用建模运行入口，当前的数据检查覆盖版本与文件完整性。
+- 定稿前可在选定提交运行数据校验，检查 10 个 XLSB 是否与数据清单一致，并核对 SHA-256。
 
 ### 首次启用
 
-仓库管理员需要为 `main` 启用仓库规则集，要求通过 PR 合并、三位有写权限的队员都批准、推新改动后清除旧批准，并留空绕过名单。保持自动合并关闭，在 GitHub Actions 设置中允许机器人创建 PR。这个配置的首次合入同样需要三人确认所审查的提交。合入后共用检查覆盖三条个人分支。
-
-定稿流程会在创建 PR 前检查三票规则是否生效、可写成员是否仍为登记的三人，以及选定分支 SHA、当前 `main` 和 B 题数据能否核对。分支保护由 GitHub 的规则集执行。 [GitHub 仓库规则集](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) · [Actions 创建 PR 设置](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests)
+三人确认并手动合入这份配置后，共用检查覆盖三条个人分支。开启或更新草稿时，GitHub Actions 读取仓库和 PR，并写入对照评论。当前团队采用人工确认，仓库分支保护和自动合并均关闭。
 
 ```bash
 git clone https://github.com/pladin567-hash/yataibei.git

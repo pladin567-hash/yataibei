@@ -10,13 +10,13 @@ import html
 import io
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 import subprocess
 import sys
 import tomllib
 from urllib.error import HTTPError
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -29,7 +29,6 @@ LATEX_HEADING = re.compile(r"^\s*\\((?:sub){0,2}section|chapter|paragraph)\*?\{(
 FENCE = re.compile(r"^ {0,3}(\x60{3,}|~{3,})")
 AUTOMATION_FILES = {"README.md", ".gitattributes"}
 MAX_TEXT = 2 * 1024 * 1024
-FINAL_TITLE = "定稿｜"
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -47,6 +46,11 @@ class GitHub:
         self.opener = build_opener(NoRedirects())
 
     def request(self, path, method="GET", payload=None):
+        if method != "GET" and not (
+            method == "POST" and re.fullmatch(r"/issues/\d+/comments", path)
+            or method == "PATCH" and re.fullmatch(r"/issues/comments/\d+", path)
+        ):
+            raise ValueError("This tool can only write comparison comments")
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
         request = Request(
             self.api + path,
@@ -386,76 +390,6 @@ def hosted_report(git, github, server_url):
         github.update_report(pull["number"], body)
 
 
-def check_approval_rules(github):
-    rules = list(github.pages("/rules/branches/main"))
-    valid = [
-        rule for rule in rules
-        if rule["type"] == "pull_request"
-        and rule["parameters"].get("required_approving_review_count") == len(SETTINGS["reviewers"])
-        and rule["parameters"].get("dismiss_stale_reviews_on_push") is True
-    ]
-    if not valid:
-        raise RuntimeError("main needs an active ruleset requiring three approvals and dismissing stale reviews")
-    eligible = {
-        item["login"].casefold()
-        for item in github.pages("/collaborators")
-        if item.get("permissions", {}).get("push")
-    }
-    if eligible != set(SETTINGS["reviewers"]):
-        raise RuntimeError("Repository writers do not match the three configured reviewers")
-
-
-def publish_final(git, github, branch, expected_sha, close_draft):
-    actor = os.environ["GITHUB_ACTOR"].casefold()
-    if actor not in SETTINGS["reviewers"] or branch not in SETTINGS["branches"]:
-        raise ValueError("Only team members and the three personal branches are supported")
-    if not SHA.fullmatch(expected_sha):
-        raise ValueError("Enter the full SHA of the agreed final commit")
-    check_approval_rules(github)
-    main = github.request("/branches/main")[0]
-    head = github.request("/git/ref/heads/" + quote(branch, safe=""))[0]["object"]["sha"]
-    if head != expected_sha:
-        raise RuntimeError("The branch has changed since the team selected this version")
-    if not git.has_commit(head):
-        git.run("fetch", "--no-tags", "--filter=blob:none", "origin", head)
-    base = main["commit"]["sha"]
-    if not git.has_commit(base):
-        git.run("fetch", "--no-tags", "--filter=blob:none", "origin", base)
-    if git.text("merge-base", base, head) != base or head == base:
-        raise RuntimeError("Update the proposal to the current main and save the candidate as a new commit")
-    verify_data(git, head)
-    candidates = [pull for pull in github.open_proposals() if pull["head"]["ref"] == branch]
-    previous = candidates[0] if candidates else None
-    if previous and previous["user"]["login"] == "github-actions[bot]" and previous["title"].startswith(FINAL_TITLE):
-        if previous["head"]["sha"] != head:
-            raise RuntimeError("Found a final PR with a different head")
-        print(previous["html_url"])
-        return
-    if previous and (not previous["draft"] or not close_draft):
-        raise RuntimeError("This branch has an open PR. Only an explicitly selected draft can be closed for promotion.")
-    title = f"{FINAL_TITLE}{branch} · {head[:7]}"
-    body = "\n".join([
-        "请在当前提交上由三位队员分别选择 Approve，符合 main 分支保护条件后手动合并。",
-        "",
-        f"确认版本为 {head}。B 题 10 个工作簿已通过清单校验。",
-        *(["", f"讨论及之前提交见草稿 #{previous['number']}。"] if previous else []),
-    ])
-    if previous:
-        github.request(f"/pulls/{previous['number']}", "PATCH", {"state": "closed"})
-    try:
-        result = github.request("/pulls", "POST", {"title": title, "head": branch, "base": "main", "body": body})[0]
-    except Exception:
-        if previous and not any(p["head"]["ref"] == branch for p in github.open_proposals()):
-            github.request(f"/pulls/{previous['number']}", "PATCH", {"state": "open"})
-        raise
-    if result["head"]["sha"] != head:
-        github.request(f"/pulls/{result['number']}", "PATCH", {"state": "closed"})
-        if previous:
-            github.request(f"/pulls/{previous['number']}", "PATCH", {"state": "open"})
-        raise RuntimeError("The branch changed while opening the final PR. The unsolicited final PR was closed.")
-    print(result["html_url"])
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
@@ -465,10 +399,6 @@ def main():
     data = modes.add_parser("verify-data")
     data.add_argument("--ref", default="HEAD")
     modes.add_parser("report")
-    final = modes.add_parser("final")
-    final.add_argument("--branch", required=True)
-    final.add_argument("--sha", required=True)
-    final.add_argument("--close-draft", action="store_true")
     args = parser.parse_args()
     git = Git(ROOT)
     if args.mode == "verify-data":
@@ -484,10 +414,7 @@ def main():
         print(render(git, baseline, snapshots))
     else:
         github = GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"], os.environ["GITHUB_API_URL"])
-        if args.mode == "report":
-            hosted_report(git, github, os.environ["GITHUB_SERVER_URL"])
-        else:
-            publish_final(git, github, args.branch, args.sha, args.close_draft)
+        hosted_report(git, github, os.environ["GITHUB_SERVER_URL"])
 
 
 if __name__ == "__main__":
