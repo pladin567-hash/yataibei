@@ -1,0 +1,103 @@
+\subsubsection{原始数据与光谱散点}
+
+每炉取表头对应的 2\,047 个通道，以首帧为时间原点。十炉共 13\,589 帧、27\,816\,683 个格点，单炉含 775 至 1\,555 帧。未检出原始缺失。记录值为 93 至 65\,535，达到上限的 14\,805 点单独标记。各炉在原生网格上计算。图\ref{fig:q1-raw} 展示 6C02059 炉的局部散点与一个通道的时间轨迹。
+
+\inlinefigure{.78\linewidth}{q1-raw.png}{原始光谱散点\label{fig:q1-raw}}
+
+\subsubsection{异常识别与谱峰保留}
+
+记 $Y_{ij}=\log(1+I_{hij})$，以下推导省略炉次下标。以当前帧未饱和通道的中位数 $a_i$ 表示共同亮度，再由去除共同亮度后的谱形 $Z_{ij}$ 计算残差。
+\begin{equation}
+  a_i=\operatorname{median}_{j:\,I_{hij}<I_{\max}} Y_{ij},
+  \qquad Z_{ij}=Y_{ij}-a_i,\qquad
+  r_{ij}=Z_{ij}-\operatorname{median}_{|k-i|\le 2}Z_{kj}.
+\end{equation}
+中值窗口在边缘按最近帧延拓，排除饱和和缺失项。令 $m_j=\operatorname{median}_i r_{ij}$，
+$s_j=1.4826\operatorname{median}_i|r_{ij}-m_j|$，候选格点满足
+\begin{equation}
+  |r_{ij}-m_j|>\max\{\kappa s_j,\,\log(1.4)\},\qquad \kappa=10.
+\end{equation}
+仅将覆盖至多两帧、波长跨度不超过 2 nm 的候选八邻接分量纳入 $\Omega_h$，以保留持续窄峰与宽带变化。图\ref{fig:q1-marked} 中的红菱形为判定的孤立异常。
+
+\inlinefigure{.78\linewidth}{q1-marked.png}{孤立异常标记\label{fig:q1-marked}}
+
+\newpage
+\subsubsection{缺口补全与实测值保留}
+
+将 $\Omega_h$ 与原始缺失点集合 $\mathcal M_h$ 合并成补全索引。重新计算帧中位数，此时同时排除待补点和饱和点。对通道 $j$ 的待补点 $(i,j)$，取前后最近两个可用锚点 $\ell$ 与 $r$。先在去除共同亮度后的对数域补全，再恢复该时刻的整帧亮度。
+\begin{equation}
+\begin{aligned}
+  \widetilde I_{hij}
+  &=\Pi\!\left[\exp\!\left(a_i+(1-u)Z_{\ell j}+uZ_{rj}\right)-1\right],\\
+  u&=\frac{t_i-t_{\ell}}{t_r-t_{\ell}},
+  \qquad \Pi(x)=\min\{I_{\max},\max(0,x)\}.
+\end{aligned}
+\end{equation}
+端点以最近锚点延拓。补全过程保留其余有限格点的实际读数，并为饱和格点单独保留上限标记。保形三次 Hermite 插值\cite{fritsch} 作为补全对照，误差比较见表\ref{tab:q1-validation}。
+
+\inlinefigure{.95\linewidth}{q1-repaired.png}{光谱缺口补全\label{fig:q1-repaired}}
+
+图\ref{fig:q1-repaired} 中，6C02059 炉在 $189.0$ s、$457.424$ nm 的异常读数由 $5\,485$ 补为 $596.86$。青色菱形显示补全值，空心红圈保留剔除前的高度作为对照。全部补点的坐标和数值见逐炉清单。
+
+\subsubsection{双向三次样条重建}
+
+取修复后全网格的对数强度 $\widetilde Y_{ij}=\log(1+\widetilde I_{hij})$。在原生时间和波长坐标上，用插值型三次 B 样条\cite{scipy-spline} 构造张量积曲面
+\begin{equation}
+  F_h(t,\lambda)=\sum_{p,q}c_{hpq}B_p(t)C_q(\lambda),
+  \qquad F_h(t_i,\lambda_j)=\widetilde Y_{ij}.
+\end{equation}
+令 $\widehat I_h(t,\lambda)=\Pi(\exp(F_h(t,\lambda))-1)$。各炉定义域为其原生采样矩形，域内任意时间和波长均可查询。$F_h$ 在内节点处二阶连续，量程投影后的曲面连续。超过量程的样条值按上限显示。原始饱和标记随数据保留，用于提示光谱峰顶的真实强度无法由该记录确定。
+
+\newpage
+十炉曲面见图\ref{fig:q1-ten}。前沿轴为波长（nm），左斜轴为时间（s），竖轴与色标均为 $\log_{10}(1+I)$。各图采用同一尺度，并在 764 至 771 nm 加入原生波长节点以便观察窄带。图面留白反映炉次的实际采样范围。
+
+\inlinefigure{.94\linewidth}{q1-ten-surfaces.png}{十炉连续火焰光谱\label{fig:q1-ten}}
+
+\newpage
+\subsubsection{求解结果与留点验证}
+
+表\ref{tab:q1-heats} 汇总十炉的剔除与饱和标记。共补全 20\,212 个孤立格点，占全部格点的 0.0727\%，其余实测格点在修复网格中保持原值。十炉曲面在节点处的最大对数回代误差低于 $1.1\times 10^{-14}$。在相邻时间与波长区间的 27\,782\,634 个中心点上，量程投影前约 0.11\% 的查询值超过上限。该检查用于诊断节点之间的样条过冲。
+
+\begin{center}
+\captionof{table}{十炉剔除与饱和统计}\label{tab:q1-heats}
+\small
+\begin{tabular}{llrrr}
+\toprule
+附件 & 炉号 & 帧数 & 孤立异常点 & 饱和点 \\
+\midrule
+1 & 6B03205 & 1479 & 1289 & 0 \\
+2 & 6B03206 & 1311 & 1316 & 13 \\
+3 & 6B03270 & 1413 & 738 & 0 \\
+4 & 6B03271 & 1420 & 681 & 10 \\
+5 & 6C02057 & 775 & 2494 & 4168 \\
+6 & 6C02058 & 1343 & 1937 & 5805 \\
+7 & 6C02059 & 1555 & 2071 & 100 \\
+8 & 6C02060 & 1373 & 3010 & 326 \\
+9 & 6C02107 & 1459 & 4543 & 2110 \\
+10 & 6C02108 & 1461 & 2133 & 2273 \\
+\midrule
+合计 & & 13589 & 20212 & 14805 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+对同一组可用格点实施两类遮蔽。每炉随机选取 1\,200 个不同通道，分别遮蔽单点或其中连续四帧。补全前遮住真值，并用剩余观测重新估计帧共同亮度。逐炉计算相对绝对误差的中位数与第 90 百分位数，再对十炉取中位数。
+
+\begin{center}
+\captionof{table}{相同遮蔽样本的补全误差（\%）}\label{tab:q1-validation}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{单点} & \multicolumn{2}{c}{连续四帧} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+方法 & 中位数 & 第 90 百分位 & 中位数 & 第 90 百分位 \\
+\midrule
+直接对数线性 & 12.38 & 48.53 & 18.11 & 69.50 \\
+直接对数保形三次 & 12.10 & 48.39 & 18.28 & 68.86 \\
+去共同亮度后线性 & \textbf{5.46} & \textbf{23.54} & \textbf{6.58} & \textbf{29.20} \\
+去共同亮度后保形三次 & 5.50 & 23.64 & 6.79 & 29.55 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+误差下降主要来自共同亮度校正。相同校正下，线性补点在两种遮蔽尺度的中位数和第 90 百分位误差均略低。遮蔽结果衡量局部恢复能力，真实异常点的无干扰真值仍未知。

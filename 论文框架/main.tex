@@ -1,7 +1,9 @@
+\RequirePackage{fix-cm}
 \documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
 
 \usepackage[margin=24mm,headheight=15pt]{geometry}
 \usepackage{amsmath,booktabs,tabularx,array,graphicx,caption,fancyhdr,xcolor,listings}
+\usepackage[numbib,nottoc,notlof,notlot,notindex]{tocbibind}
 \usepackage[hidelinks,unicode]{hyperref}
 
 \IfFontExistsTF{Times New Roman}
@@ -10,9 +12,11 @@
 \IfFontExistsTF{SimSun}{
   \setCJKmainfont[BoldFont=SimHei]{SimSun}
   \setCJKsansfont[BoldFont=SimHei]{SimHei}
+  \setCJKmonofont{SimSun}
 }{
   \setCJKmainfont[BoldFont=FandolHei-Bold]{FandolSong-Regular}
   \setCJKsansfont[BoldFont=FandolHei-Bold]{FandolHei-Regular}
+  \setCJKmonofont{FandolFang-Regular}
 }
 \setmonofont{Latin Modern Mono}
 \graphicspath{{figures/}}
@@ -24,12 +28,13 @@
   subsection={format=\large\sffamily\bfseries,afterindent=true,beforeskip=9pt,afterskip=5pt},
   subsubsection={format=\normalsize\sffamily\bfseries,afterindent=true,beforeskip=7pt,afterskip=4pt}
 }
-\captionsetup{font=small,labelfont=bf,labelsep=quad,skip=5pt}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,skip=5pt,hypcap=false}
 \renewcommand{\figurename}{图}
-\hypersetup{pdftitle={2026 APMCM B题论文框架},bookmarksopen=true,bookmarksnumbered=true}
+\hypersetup{pdftitle={2026 APMCM B题论文合稿},bookmarksopen=true,bookmarksnumbered=true}
 \definecolor{PlaceholderText}{HTML}{53606D}
 \definecolor{FrameEdge}{HTML}{AAB7C2}
 \definecolor{PaperGray}{HTML}{F3F6F8}
+\definecolor{CodeKeyword}{HTML}{14466B}
 
 % 首页信息。团队确认后填写这四个字段。
 \newcommand{\TeamNumber}{}
@@ -56,17 +61,9 @@
   \captionof{figure}{#3}
   \end{minipage}\par\smallskip
 }
-\newcommand{\figureplaceholder}[2]{%
-  \par\smallskip\noindent\begin{minipage}{\linewidth}
-    \centering
-    \fcolorbox{FrameEdge}{PaperGray}{%
-      \parbox[c][11mm][c]{.86\linewidth}{\centering\small\todo{#1}}}
-    \captionof{figure}{#2}
-  \end{minipage}\par\smallskip
-}
-
 \lstdefinestyle{appendixcode}{
   basicstyle=\small\ttfamily,
+  keywordstyle=\color{CodeKeyword},
   numbers=left,numberstyle=\scriptsize\color{PlaceholderText},numbersep=7pt,
   stepnumber=1,frame=single,rulecolor=\color{FrameEdge},
   backgroundcolor=\color{PaperGray},xleftmargin=1.8em,xrightmargin=.4em,
@@ -122,9 +119,7 @@
 \inlinefigure{.93\linewidth}{problem-workflow.png}{B 题总体流程}
 
 \subsection{问题一}
-第一问先分别标记原始异常、原始缺失和剔除后空缺，再对可可靠补全的局部缺口进行插值，并重建时间–波长三维曲面。局部样条作为待对照的方法。下一步结合留点检验和典型峰形核对重建误差，必要时再比较显式表达式与物理一致性检验。
-
-\todo{待合入两位同学的方案、参数与选择依据。}
+火焰光谱同时含有窄发射带、整帧共同亮度变化和孤立毛刺。先在对数域扣除帧级共同亮度，沿时间计算各通道的稳健偏差，再以候选点在两个方向上的跨度区分孤立异常与持续谱结构。饱和单独记录。对短缺口先还原局部谱形，再恢复该时刻的亮度。以分别沿时间、波长的三次样条构造连续曲面，并用单点和连续四帧遮蔽检验补全方法。
 
 \subsection{问题二}
 \todo{待补充。}
@@ -138,7 +133,7 @@
 \section{模型假设}
 \textbf{假设一。} 炉次编号及标注的采样顺序可作为对齐索引。采用题面 0.5 秒采样间隔，实际波长以各工作簿表头为准。
 
-\textbf{假设二。} 同一炉次内，短时间与窄波段的正常光谱具有局部相关性。炉况突变与真实峰值允许存在，是否补全取决于缺口周围的有效观测。
+\textbf{假设二。} 短时间内，扣除帧级共同亮度后的正常谱形具有局部连续性。孤立干扰的时间和波长支撑较短。读数达到 65\,535 时，仅用该值表达记录上限。
 
 \textbf{假设三。} 累计吹氧量在正常记录区间内不减。烟气列按题面物理量解释为瞬时体积流量，与累计排放量分开计算。
 
@@ -155,10 +150,16 @@
 & $i,\ j$ & & 时间采样点与波长通道的下标。 & \\\midrule
 & $t_i,\ \lambda_j$ & & 采样时刻（s）与波长（nm）。 & \\\midrule
 & $\Delta t$ & & 相邻时刻的采样间隔，题面给定 0.5 s。 & \\\midrule
-& $I_{hij}$ & & 炉次 $h$ 的原始光谱强度，单位 W/cm$^2$。 & \\\midrule
+& $I_{hij}$ & & 炉次 $h$ 的原始光谱读数，沿用题面强度标度。 & \\\midrule
+& $I_{\max}$ & & 光谱读数上限 65\,535。 & \\\midrule
+& $Y_{ij},\ a_i,\ Z_{ij}$ & & 对数读数、帧级共同亮度与去共同亮度的谱形。 & \\\midrule
+& $r_{ij},\ m_j,\ s_j$ & & 局部残差、通道残差中位数与稳健尺度。 & \\\midrule
+& $\kappa$ & & 异常判定的稳健尺度倍数。 & \\\midrule
 & $\Omega_h$ & & 炉次 $h$ 的异常点索引集合。 & \\\midrule
-& $\mathcal M_h$ & & 炉次 $h$ 待补全的缺失点索引集合。 & \\\midrule
-& $\widehat I_h(t,\lambda)$ & & 重建的连续光谱强度，单位 W/cm$^2$。 & \\\midrule
+& $\mathcal M_h$ & & 炉次 $h$ 的原始缺失点索引集合。 & \\\midrule
+& $\widetilde I_{hij}$ & & 补全后的格点光谱读数。 & \\\midrule
+& $F_h(t,\lambda)$ & & 插值所得的连续对数光谱场。 & \\\midrule
+& $\widehat I_h(t,\lambda)$ & & 量程投影后的连续光谱强度。 & \\\midrule
 & $O_h(t),\ q_h(t)$ & & 累计吹氧量（m$^3$）与氧枪流量（m$^3$/s）。 & \\\midrule
 & $g$ & & 烟气组分，取 CO$_2$ 或 CO。 & \\\midrule
 & $G_{hg}(t),\ V_{hg}(t)$ & & 气体 $g$ 的瞬时体积流量（m$^3$/s）与累计量（m$^3$）。 & \\\midrule
@@ -171,25 +172,9 @@
 \section{模型的建立与求解}
 \subsection{问题一的模型建立与求解}
 
-\subsubsection{读取数据与检查原始光谱}
-按炉次核对时间、波长与强度，并在原始散点图中保留缺测位置。记录异常点判定前的数据规模、各炉采样覆盖与缺失情况。
-\figureplaceholder{待插入原始时间–波长–强度散点图}{原始光谱散点}
+\input{q1.tex}
 
-\subsubsection{识别异常与复查谱峰}
-\todo{待填写异常评分、判定阈值及其依据。} 用红点在原始散点上标记候选异常，分别复查孤立尖峰、局部成片变化与谱峰。记录确认删除的位置。
-\figureplaceholder{待插入红点标记的异常光谱散点图}{异常点标记}
-
-\subsubsection{缺失值补全}
-将原始缺失和异常剔除后的空缺分别登记。填写补全坐标、插值结果及周边参与计算的有效点。边界与连续长缺口单独核对。
-\figureplaceholder{待插入清洗、补全后的对照图并标出补全点}{光谱清洗与补全}
-
-\subsubsection{连续光谱重建}
-拟用局部三次样条插值重建时间–波长强度曲面。待确认插值方向、邻域、边界条件和分辨率后，逐炉给出三维曲面。图区分原始测量域与重建域。
-\figureplaceholder{待插入十炉三维光谱曲面及相同坐标单位}{连续光谱曲面}
-
-\subsubsection{求解步骤与验证}
-\todo{待填最终方法、参数、逐炉求解过程及结果。} 可从真实观测中留取部分有效点，比较重建误差、峰高、峰位与峰形。若另有显式表达式或可验证的物理关系，在同一留出样本上比较其适用条件与不足。
-
+\newpage
 \subsection{问题二的模型建立与求解}
 \todo{待补充。}
 
@@ -197,19 +182,42 @@
 \todo{待补充。}
 
 \section{灵敏度分析}
-\todo{待填写扰动范围、验证设置和结果。} 第一问可比较异常阈值、局部样条邻域与人为缺失比例。同一批保留观测用于评价重建误差和峰形稳定性。
+固定中值窗口及连通判据，将 $\kappa$ 依次设为 8、10、12。另从每炉非饱和、未被判异常且放大后低于量程上限的格点中抽取 600 个，分别注入 3 倍和 5 倍尖峰。每次从扰动后的原始矩阵重新执行检测。回收率以各倍率的 6\,000 个注入格点为分母。
+
+\begin{center}
+\captionof{table}{异常阈值与人工尖峰回收率}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$\kappa$ & 原始候选点 & 剔除点 & 3 倍尖峰（\%） & 5 倍尖峰（\%） \\
+\midrule
+8 & 186045 & 33984 & 79.60 & 91.25 \\
+10 & 111885 & 20212 & 74.23 & 85.78 \\
+12 & 71430 & 14322 & 70.42 & 80.07 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+阈值由 10 降至 8 时，3 倍尖峰回收率增加 5.37 个百分点，同时新增 13\,772 个原始剔除点。现场观测缺少真值标签，无法由该实验推断新增剔除点的误删率。本文取 $\kappa=10$，并保留阈值变化时的计数供复查。
 
 \section{模型推广与评价}
 \subsection{初步评价}
-把异常识别、缺失补全与连续重建分开记录，便于定位误差来源。评价时检查样条在边界和长缺口的过冲，以及对真实窄峰的影响。
+按通道计算稳健残差，可避开持续窄带的静态高值。双向跨度限制与两尺度遮蔽分别约束异常判定和补点误差。帧级共同亮度包含真实火焰变化与测量链变化的可能影响。现有工作簿无法辨识二者，修复因此保留每帧的绝对强度水平。长时连续缺测或饱和平台的真实强度仍需额外观测。
 
 \subsection{改进与推广}
-在同一批遮蔽点上比较线性基线与候选样条，分别报告强度误差和峰位偏差。对大缺口标记低可信区域，再检查不同炉次的数据密度或波长网格变化是否改变结论。
+如获得曝光和标定记录，可用它们核对帧级突跳并校验强度标度。用于在线推断时，应以单侧时间窗口重做检测与验证。跨炉比较可在共同波长区间 340.535 至 1023.303 nm 查询，并随读数携带饱和及补全标记。
 
-\section{参考文献}
-\todo{待补充。}
+\renewcommand{\refname}{参考文献}
+\begin{thebibliography}{9}
+\bibitem{fritsch}
+Fritsch F N, Butland J. A method for constructing local monotone piecewise cubic interpolants.
+\textit{SIAM Journal on Scientific and Statistical Computing}, 1984, 5(2), 300--304.
+\href{https://doi.org/10.1137/0905021}{doi:10.1137/0905021}.
+\bibitem{scipy-spline}
+SciPy. \textit{RectBivariateSpline}.
+\href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.RectBivariateSpline.html}{SciPy API Reference}.
+\end{thebibliography}
 
-\newpage
 \section*{附录\quad 代码}
 \phantomsection
 \addcontentsline{toc}{section}{附录　代码}
@@ -221,19 +229,16 @@
 
 \subsection*{\texorpdfstring{\hypertarget{appendix-read}{A.1 数据读取与核对}}{A.1 数据读取与核对}}
 \addcontentsline{toc}{subsection}{A.1 数据读取与核对}
-\begin{lstlisting}[style=appendixcode]
-# Add data input and workbook checks here.
-\end{lstlisting}
+\lstinputlisting[style=appendixcode,language=Python,firstline=18,lastline=30,firstnumber=18]{代码/q1_reconstruct.py}
 
+\newpage
 \subsection*{\texorpdfstring{\hypertarget{appendix-clean}{A.2 异常处理与缺失补全}}{A.2 异常处理与缺失补全}}
 \addcontentsline{toc}{subsection}{A.2 异常处理与缺失补全}
-\begin{lstlisting}[style=appendixcode]
-# Add the outlier and missing-data routines here.
-\end{lstlisting}
+\lstinputlisting[style=appendixcode,language=Python,firstline=54,lastline=62,firstnumber=54]{代码/q1_reconstruct.py}
+\lstinputlisting[style=appendixcode,language=Python,firstline=80,lastline=93,firstnumber=80]{代码/q1_reconstruct.py}
 
 \subsection*{\texorpdfstring{\hypertarget{appendix-build}{A.3 曲面重建与验证}}{A.3 曲面重建与验证}}
 \addcontentsline{toc}{subsection}{A.3 曲面重建与验证}
-\begin{lstlisting}[style=appendixcode]
-# Add surface reconstruction and validation here.
-\end{lstlisting}
+\lstinputlisting[style=appendixcode,language=Python,firstline=96,lastline=104,firstnumber=96]{代码/q1_reconstruct.py}
+完整程序见代码目录的 \texttt{q1\_reconstruct.py}，包括十炉批处理、遮蔽验证、尖峰注入和逐格点补全清单。
 \end{document}

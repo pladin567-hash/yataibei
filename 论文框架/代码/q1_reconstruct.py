@@ -1,0 +1,239 @@
+"""Rebuild the B1 spectra from the ten official workbooks."""
+import argparse
+import csv
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+from python_calamine import CalamineWorkbook
+from scipy import ndimage
+from scipy.interpolate import PchipInterpolator, RectBivariateSpline
+
+SATURATION = 65535
+THRESHOLD = 10
+TIME_WINDOW = 5
+
+
+def read_heat(path):
+    workbook = CalamineWorkbook.from_path(str(path))
+    sheet = workbook.get_sheet_by_index(0).to_python()
+    wavelength = np.asarray(sheet[0][1:-3], float)
+    index = np.asarray([row[0] for row in sheet[1:]], float)
+    if not (len(wavelength) == 2047 and np.all(np.diff(wavelength) > 0)
+            and np.array_equal(index, np.arange(1, len(index) + 1))):
+        raise ValueError(f"Unexpected wavelength or time grid: {path.name}")
+    intensity = np.asarray([
+        [value if isinstance(value, (int, float)) and value >= 0 else np.nan
+         for value in row[1:-3]] for row in sheet[1:]
+    ], float)
+    return (index - 1) * 0.5, wavelength, intensity
+
+
+def remove_common_level(intensity):
+    usable = np.isfinite(intensity) & (intensity < SATURATION)
+    log_reading = np.log1p(np.where(usable, intensity, np.nan))
+    level = np.nanmedian(log_reading, axis=1)
+    if not np.all(np.isfinite(level)):
+        raise ValueError("A whole frame has no uncensored readings.")
+    return level, log_reading - level[:, None]
+
+
+def detector_scores(normalized, window=TIME_WINDOW):
+    window_samples = np.lib.stride_tricks.sliding_window_view(
+        np.pad(normalized, ((window // 2, window // 2), (0, 0)), mode="edge"),
+        window, axis=0,
+    )
+    residual = normalized - np.nanmedian(window_samples, axis=2)
+    center = np.nanmedian(residual, axis=0)
+    deviation = np.abs(residual - center)
+    scale = 1.4826 * np.nanmedian(deviation, axis=0)
+    return deviation, scale
+
+
+def isolated_points(wavelength, scores, threshold=THRESHOLD):
+    deviation, scale = scores
+    candidates = deviation > np.maximum(threshold * scale, np.log(1.4))
+    labels, count = ndimage.label(candidates, structure=np.ones((3, 3), bool))
+    is_local = np.zeros(count + 1, bool)
+    for label, (rows, columns) in enumerate(ndimage.find_objects(labels), 1):
+        width = wavelength[columns.stop - 1] - wavelength[columns.start]
+        is_local[label] = rows.stop - rows.start <= 2 and width <= 2.0
+    return is_local[labels], int(candidates.sum())
+
+
+def fill_columns(time, values, targets, cubic):
+    filled = values.copy()
+    for j in np.flatnonzero(targets.any(axis=0)):
+        y, selected = values[:, j], targets[:, j]
+        good = np.isfinite(y) & ~selected
+        if good.sum() < 2:
+            raise ValueError(f"Too few usable time anchors in channel {j + 1}")
+        t, z = time[good], y[good]
+        query = np.clip(time[selected], t[0], t[-1])
+        filled[selected, j] = (
+            PchipInterpolator(t, z)(query) if cubic else np.interp(query, t, z)
+        )
+    return filled
+
+
+def repaired_grid(time, intensity, targets, cubic=False, common_level=True):
+    observed = np.where(targets, np.nan, intensity)
+    if common_level:
+        level, normalized = remove_common_level(observed)
+    else:
+        level = np.zeros(len(time))
+        normalized = np.log1p(np.where(observed < SATURATION, observed, np.nan))
+    repaired = fill_columns(time, normalized, targets, cubic)
+    output = intensity.copy()
+    rows, columns = np.where(targets)
+    output[rows, columns] = np.clip(
+        np.expm1(repaired[rows, columns] + level[rows]), 0, SATURATION
+    )
+    return output
+
+
+def log_spectrum_spline(time, wavelength, repaired):
+    return RectBivariateSpline(
+        time, wavelength, np.log1p(repaired), kx=3, ky=3, s=0
+    )
+
+
+def continuous_intensity(log_spline, time, wavelength):
+    log_values = log_spline(time, wavelength)
+    return np.expm1(np.clip(log_values, 0, np.log1p(SATURATION)))
+
+
+def validation_masks(raw, removed, rng):
+    usable = np.isfinite(raw) & (raw < SATURATION) & ~removed
+    usable[:4] = usable[-4:] = False
+    centers = np.zeros_like(usable)
+    centers[4:-4] = np.logical_and.reduce(
+        [usable[4 + offset:len(raw) - 4 + offset] for offset in range(-3, 5)]
+    )
+    # One target segment per sampled channel so neighbouring gaps do not merge.
+    channels = rng.permutation(np.flatnonzero(centers.any(axis=0)))[:1200]
+    rows = np.array([rng.choice(np.flatnonzero(centers[:, j])) for j in channels])
+    isolated = np.zeros_like(usable)
+    isolated[rows, channels] = True
+    blocks = np.zeros_like(usable)
+    for offset in (-1, 0, 1, 2):
+        blocks[rows + offset, channels] = True
+    return {"one": isolated, "four": blocks}
+
+
+def validate(time, wavelength, raw, removed, rng):
+    result = {}
+    existing_gaps = removed | ~np.isfinite(raw)
+    for label, held in validation_masks(raw, removed, rng).items():
+        targets = existing_gaps | held
+        methods = {}
+        for name, cubic, common_level in (
+            ("log_linear", False, False),
+            ("log_pchip", True, False),
+            ("common_linear", False, True),
+            ("common_pchip", True, True),
+        ):
+            rebuilt = repaired_grid(time, raw, targets, cubic, common_level)
+            error = 100 * np.abs(rebuilt[held] - raw[held]) / raw[held]
+            methods[name] = np.round(np.percentile(error, [50, 90]), 4).tolist()
+        result[label] = {"points": int(held.sum()), "methods": methods}
+
+    # Put known impulses on the raw grid, then recompute the detector completely.
+    good = np.isfinite(raw) & ~removed & (raw > 0) & (raw * 5 < SATURATION)
+    good[:3] = good[-3:] = False
+    eligible = np.argwhere(good)
+    selected = eligible[rng.choice(len(eligible), size=600, replace=False)]
+    row, col = selected.T
+    result["injected"] = {}
+    for multiple in (3, 5):
+        sample = raw.copy()
+        sample[row, col] *= multiple
+        _, normalized = remove_common_level(sample)
+        scores = detector_scores(normalized)
+        result["injected"][str(multiple)] = {
+            str(k): int(isolated_points(wavelength, scores, k)[0][row, col].sum())
+            for k in (8, 10, 12)
+        }
+    return result
+
+
+def gap_examples(time, wavelength, raw, cleaned, removed):
+    changed = np.where(removed, np.abs(np.log1p(raw) - np.log1p(cleaned)), -1)
+    top = np.argsort(changed.ravel())[-3:][::-1] if removed.sum() >= 3 else []
+    return [
+        [int(i) + 1, round(float(time[i]), 2), round(float(wavelength[j]), 3),
+         float(raw[i, j]), round(float(cleaned[i, j]), 2)]
+        for i, j in (np.unravel_index(k, raw.shape) for k in top)
+    ]
+
+
+def build_all(data, out):
+    out.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(20261127)
+    reports = []
+    files = sorted(data.glob("*.xlsb"))
+    if len(files) != 10:
+        raise ValueError(f"Expected ten workbooks in {data}, found {len(files)}")
+    for path in files:
+        heat = re.search(r"6[BC]\d{5}", path.name)[0]
+        print(f"{heat}: reading {path.name}", flush=True)
+        time, wavelength, raw = read_heat(path)
+        level, normalized = remove_common_level(raw)
+        scores = detector_scores(normalized)
+        sensitivity = {}
+        for k in (8, 10, 12):
+            points, candidates = isolated_points(wavelength, scores, k)
+            sensitivity[str(k)] = [candidates, int(points.sum())]
+            if k == THRESHOLD:
+                removed = points
+        missing = ~np.isfinite(raw)
+        saturated = raw >= SATURATION
+        cleaned = repaired_grid(time, raw, removed | missing)
+        retained = ~(removed | missing)
+        assert np.array_equal(cleaned[retained], raw[retained])
+        spline = log_spectrum_spline(time, wavelength, cleaned)
+        refined_t = np.linspace(time[0], time[-1], 2 * len(time) - 1)
+        refined_w = (wavelength[:-1] + wavelength[1:]) / 2
+        midpoint = spline(refined_t[1::2], refined_w)
+        knots = continuous_intensity(spline, time, wavelength)
+        knot_error = float(np.max(np.abs(np.log1p(knots) - np.log1p(cleaned))))
+        examples = gap_examples(time, wavelength, raw, cleaned, removed)
+        report = {
+            "heat": heat, "frames": len(time), "cells": raw.size,
+            "min": float(np.nanmin(raw)), "max": float(np.nanmax(raw)),
+            "wavelength": [float(wavelength[0]), float(wavelength[-1])],
+            "missing": int(missing.sum()), "saturated": int(saturated.sum()),
+            "max_frame_ratio": float(np.exp(np.max(np.abs(np.diff(level))))),
+            "sensitivity": sensitivity, "knot_error": knot_error,
+            "midpoint_above_limit": int((midpoint > np.log1p(SATURATION)).sum()),
+            "midpoint_count": midpoint.size,
+            "repaired_at_limit": int(((removed | missing) & (cleaned == SATURATION)).sum()),
+            "examples": examples,
+            "validation": validate(time, wavelength, raw, removed, rng),
+        }
+        np.savez_compressed(
+            out / f"{heat}.npz", t=time, wl=wavelength, raw=raw.astype(np.float32),
+            cleaned=cleaned, removed=removed, missing=missing, saturated=saturated,
+        )
+        with (out / f"{heat}_repaired.csv").open("w", encoding="utf-8-sig",
+                                                 newline="") as target:
+            writer = csv.writer(target)
+            writer.writerow(["reason", "frame", "time_s", "wavelength_nm",
+                             "raw", "repaired"])
+            for i, j in zip(*np.where(removed | missing)):
+                writer.writerow(["missing" if missing[i, j] else "impulse", i + 1,
+                                 time[i], wavelength[j], raw[i, j], cleaned[i, j]])
+        reports.append(report)
+        (out / "q1_results.json").write_text(json.dumps(reports, indent=2),
+                                              encoding="utf-8")
+        print(f"{heat}: {sensitivity['10'][1]} repaired, {saturated.sum()} censored",
+              flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("data", type=Path, help="directory of 10 official XLSB files")
+    parser.add_argument("out", type=Path, help="output directory for results")
+    args = parser.parse_args()
+    build_all(args.data, args.out)
