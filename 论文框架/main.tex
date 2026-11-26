@@ -1,0 +1,239 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,graphicx,caption,fancyhdr,xcolor,listings}
+\usepackage[hidelinks,unicode]{hyperref}
+
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont[BoldFont=SimHei]{SimSun}
+  \setCJKsansfont[BoldFont=SimHei]{SimHei}
+}{
+  \setCJKmainfont[BoldFont=FandolHei-Bold]{FandolSong-Regular}
+  \setCJKsansfont[BoldFont=FandolHei-Bold]{FandolHei-Regular}
+}
+\setmonofont{Latin Modern Mono}
+\graphicspath{{figures/}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\ctexset{
+  section={format=\Large\sffamily\bfseries,afterindent=true,beforeskip=12pt,afterskip=7pt},
+  subsection={format=\large\sffamily\bfseries,afterindent=true,beforeskip=9pt,afterskip=5pt},
+  subsubsection={format=\normalsize\sffamily\bfseries,afterindent=true,beforeskip=7pt,afterskip=4pt}
+}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,skip=5pt}
+\renewcommand{\figurename}{图}
+\hypersetup{pdftitle={2026 APMCM B题论文框架},bookmarksopen=true,bookmarksnumbered=true}
+\definecolor{PlaceholderText}{HTML}{53606D}
+\definecolor{FrameEdge}{HTML}{AAB7C2}
+\definecolor{PaperGray}{HTML}{F3F6F8}
+
+% 首页信息。团队确认后填写这四个字段。
+\newcommand{\TeamNumber}{}
+\newcommand{\PaperTitle}{}
+\newcommand{\PaperAbstract}{}
+\newcommand{\PaperKeywords}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 参赛编号 \TeamNumber}
+\fancyhead[R]{\small 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{cover}{
+  \fancyhf{}
+  \fancyhead[R]{\small 第 \thepage\ 页}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\newcommand{\todo}[1]{\textcolor{PlaceholderText}{〔#1〕}}
+\newcommand{\inlinefigure}[3]{%
+  \par\smallskip\noindent\begin{minipage}{\linewidth}
+  \centering
+  \includegraphics[width=#1]{#2}
+  \captionof{figure}{#3}
+  \end{minipage}\par\smallskip
+}
+\newcommand{\figureplaceholder}[2]{%
+  \par\smallskip\noindent\begin{minipage}{\linewidth}
+    \centering
+    \fcolorbox{FrameEdge}{PaperGray}{%
+      \parbox[c][11mm][c]{.86\linewidth}{\centering\small\todo{#1}}}
+    \captionof{figure}{#2}
+  \end{minipage}\par\smallskip
+}
+
+\lstdefinestyle{appendixcode}{
+  basicstyle=\small\ttfamily,
+  numbers=left,numberstyle=\scriptsize\color{PlaceholderText},numbersep=7pt,
+  stepnumber=1,frame=single,rulecolor=\color{FrameEdge},
+  backgroundcolor=\color{PaperGray},xleftmargin=1.8em,xrightmargin=.4em,
+  breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  aboveskip=5pt,belowskip=8pt
+}
+
+\begin{document}
+\thispagestyle{cover}
+\pdfbookmark[0]{摘要页}{summary}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{.15\textwidth}>{\centering\arraybackslash}X>{\raggedleft\arraybackslash}p{.15\textwidth}@{}}
+\toprule
+\small 选题 & \bfseries 2026 年第十六届亚太地区大学生数学建模竞赛 & \small 参赛编号\\
+\bfseries B & \small 英文赛项 & \TeamNumber\\
+\bottomrule
+\end{tabularx}
+
+\vspace{24mm}
+\begin{center}
+{\Large\sffamily\bfseries\strut\PaperTitle}
+\end{center}
+\vspace{8mm}
+\begin{center}
+{\large\sffamily\bfseries 摘\quad 要}
+\end{center}
+\PaperAbstract
+
+\vspace{58mm}
+
+\noindent\textbf{关键词}\quad\PaperKeywords
+
+\newpage
+\section{问题重述}
+\subsection{问题背景}
+
+转炉采用高纯氧吹炼铁水。氧枪射流使铁水中的碳、硅等元素发生氧化，炉口火焰随熔池反应变化。光谱仪在炉口记录火焰辐射，拉曼分析仪在烟道弯管处测量一氧化碳与二氧化碳的瞬时体积流量。
+
+两套设备均每 0.5 秒采样一次。烟气到达分析仪前需经过输运与采样，因此读数滞后于炉口观测。赛题提供十炉全流程记录，要求重建火焰光谱与工艺信号、辨识烟气时延，并利用炉口光谱预测后续烟气读数。
+
+\inlinefigure{.91\linewidth}{converter-observation.png}{转炉双模态采集}
+
+\subsection{问题重述}
+
+\textbf{问题一。} 处理附件 1 至 10 中按时间、波长排列的光谱异常数据，重建各炉的连续火焰光谱，并绘制十炉的三维光谱曲面。
+
+\textbf{问题二。} 清洗并重建累计吹氧与烟气信号，绘制氧枪流量、累计吹氧量、CO$_2$ 和 CO 的瞬时体积流量及累计排放量共六类曲线。研究累计吹氧量与烟气指标的关系，估计不同氧枪流量下的烟气时延，并检验流量增大时延迟缩短的关系。
+
+\textbf{问题三。} 结合前两问的重建与时延结果，分析火焰光谱和烟气的时间互补关系。用实时炉口光谱预测烟气，组合不同炉次训练所得模型，并使用全部十炉验证。
+
+\newpage
+\section{问题分析}
+\inlinefigure{.93\linewidth}{problem-workflow.png}{B 题总体流程}
+
+\subsection{问题一}
+第一问先分别标记原始异常、原始缺失和剔除后空缺，再对可可靠补全的局部缺口进行插值，并重建时间–波长三维曲面。局部样条作为待对照的方法。下一步结合留点检验和典型峰形核对重建误差，必要时再比较显式表达式与物理一致性检验。
+
+\todo{待合入两位同学的方案、参数与选择依据。}
+
+\subsection{问题二}
+\todo{待补充。}
+
+\subsection{问题三}
+\todo{待补充。}
+
+\subsection{问题四（预留）}
+\todo{备用位置。}
+
+\section{模型假设}
+\textbf{假设一。} 炉次编号及标注的采样顺序可作为对齐索引。采用题面 0.5 秒采样间隔，实际波长以各工作簿表头为准。
+
+\textbf{假设二。} 同一炉次内，短时间与窄波段的正常光谱具有局部相关性。炉况突变与真实峰值允许存在，是否补全取决于缺口周围的有效观测。
+
+\textbf{假设三。} 累计吹氧量在正常记录区间内不减。烟气列按题面物理量解释为瞬时体积流量，与累计排放量分开计算。
+
+\textbf{假设四。} 分析炉口和烟气之间的时序关系时，区分采样时标、设备输运和可能的工艺影响。实时预测仅使用预测发布前可获得的信息，按炉次划分验证数据。
+
+\newpage
+\section{符号说明}
+\noindent\begin{tabularx}{\textwidth}
+  {@{}p{.045\textwidth}>{\centering\arraybackslash}p{.21\textwidth}p{.045\textwidth}>{\raggedright\arraybackslash}Xp{.045\textwidth}@{}}
+\toprule
+& \bfseries 符号 & & \bfseries 说明 & \\
+\midrule
+& $h$ & & 炉次编号。 & \\\midrule
+& $i,\ j$ & & 时间采样点与波长通道的下标。 & \\\midrule
+& $t_i,\ \lambda_j$ & & 采样时刻（s）与波长（nm）。 & \\\midrule
+& $\Delta t$ & & 相邻时刻的采样间隔，题面给定 0.5 s。 & \\\midrule
+& $I_{hij}$ & & 炉次 $h$ 的原始光谱强度，单位 W/cm$^2$。 & \\\midrule
+& $\Omega_h$ & & 炉次 $h$ 的异常点索引集合。 & \\\midrule
+& $\mathcal M_h$ & & 炉次 $h$ 待补全的缺失点索引集合。 & \\\midrule
+& $\widehat I_h(t,\lambda)$ & & 重建的连续光谱强度，单位 W/cm$^2$。 & \\\midrule
+& $O_h(t),\ q_h(t)$ & & 累计吹氧量（m$^3$）与氧枪流量（m$^3$/s）。 & \\\midrule
+& $g$ & & 烟气组分，取 CO$_2$ 或 CO。 & \\\midrule
+& $G_{hg}(t),\ V_{hg}(t)$ & & 气体 $g$ 的瞬时体积流量（m$^3$/s）与累计量（m$^3$）。 & \\\midrule
+& $\tau_g$ & & 气体 $g$ 的有效时延，单位 s。 & \\\midrule
+& $\widehat G_{hg}(t+\ell)$ & & 在 $t$ 时刻发布的气体 $g$ 提前 $\ell$ 秒预测值。 & \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+\section{模型的建立与求解}
+\subsection{问题一的模型建立与求解}
+
+\subsubsection{读取数据与检查原始光谱}
+按炉次核对时间、波长与强度，并在原始散点图中保留缺测位置。记录异常点判定前的数据规模、各炉采样覆盖与缺失情况。
+\figureplaceholder{待插入原始时间–波长–强度散点图}{原始光谱散点}
+
+\subsubsection{识别异常与复查谱峰}
+\todo{待填写异常评分、判定阈值及其依据。} 用红点在原始散点上标记候选异常，分别复查孤立尖峰、局部成片变化与谱峰。记录确认删除的位置。
+\figureplaceholder{待插入红点标记的异常光谱散点图}{异常点标记}
+
+\subsubsection{缺失值补全}
+将原始缺失和异常剔除后的空缺分别登记。填写补全坐标、插值结果及周边参与计算的有效点。边界与连续长缺口单独核对。
+\figureplaceholder{待插入清洗、补全后的对照图并标出补全点}{光谱清洗与补全}
+
+\subsubsection{连续光谱重建}
+拟用局部三次样条插值重建时间–波长强度曲面。待确认插值方向、邻域、边界条件和分辨率后，逐炉给出三维曲面。图区分原始测量域与重建域。
+\figureplaceholder{待插入十炉三维光谱曲面及相同坐标单位}{连续光谱曲面}
+
+\subsubsection{求解步骤与验证}
+\todo{待填最终方法、参数、逐炉求解过程及结果。} 可从真实观测中留取部分有效点，比较重建误差、峰高、峰位与峰形。若另有显式表达式或可验证的物理关系，在同一留出样本上比较其适用条件与不足。
+
+\subsection{问题二的模型建立与求解}
+\todo{待补充。}
+
+\subsection{问题三的模型建立与求解}
+\todo{待补充。}
+
+\section{灵敏度分析}
+\todo{待填写扰动范围、验证设置和结果。} 第一问可比较异常阈值、局部样条邻域与人为缺失比例。同一批保留观测用于评价重建误差和峰形稳定性。
+
+\section{模型推广与评价}
+\subsection{初步评价}
+把异常识别、缺失补全与连续重建分开记录，便于定位误差来源。评价时检查样条在边界和长缺口的过冲，以及对真实窄峰的影响。
+
+\subsection{改进与推广}
+在同一批遮蔽点上比较线性基线与候选样条，分别报告强度误差和峰位偏差。对大缺口标记低可信区域，再检查不同炉次的数据密度或波长网格变化是否改变结论。
+
+\section{参考文献}
+\todo{待补充。}
+
+\newpage
+\section*{附录\quad 代码}
+\phantomsection
+\addcontentsline{toc}{section}{附录　代码}
+\noindent\small
+\hyperlink{appendix-read}{A.1 数据读取}\quad
+\hyperlink{appendix-clean}{A.2 异常处理与补全}\quad
+\hyperlink{appendix-build}{A.3 曲面重建与核验}
+\normalsize
+
+\subsection*{\texorpdfstring{\hypertarget{appendix-read}{A.1 数据读取与核对}}{A.1 数据读取与核对}}
+\addcontentsline{toc}{subsection}{A.1 数据读取与核对}
+\begin{lstlisting}[style=appendixcode]
+# Add data input and workbook checks here.
+\end{lstlisting}
+
+\subsection*{\texorpdfstring{\hypertarget{appendix-clean}{A.2 异常处理与缺失补全}}{A.2 异常处理与缺失补全}}
+\addcontentsline{toc}{subsection}{A.2 异常处理与缺失补全}
+\begin{lstlisting}[style=appendixcode]
+# Add the outlier and missing-data routines here.
+\end{lstlisting}
+
+\subsection*{\texorpdfstring{\hypertarget{appendix-build}{A.3 曲面重建与验证}}{A.3 曲面重建与验证}}
+\addcontentsline{toc}{subsection}{A.3 曲面重建与验证}
+\begin{lstlisting}[style=appendixcode]
+# Add surface reconstruction and validation here.
+\end{lstlisting}
+\end{document}
