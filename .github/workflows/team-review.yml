@@ -1,0 +1,48 @@
+name: 草稿方案对照
+
+on:
+  push:
+    branches: [main, 一号, 二号, 三号]
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, converted_to_draft, ready_for_review, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    name: 协作工具自检
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+      - run: python3 -X utf8 -m unittest discover -s .github/scripts -p 'test_*.py'
+
+  report:
+    name: 更新草稿对照
+    if: >-
+      (github.event_name == 'pull_request_target' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(fromJSON('["一号","二号","三号"]'), github.event.pull_request.head.ref)) ||
+      (github.event_name != 'pull_request_target' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: yataibei-team-report
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          sparse-checkout: .github
+      - run: python3 -X utf8 .github/scripts/team_review.py report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
