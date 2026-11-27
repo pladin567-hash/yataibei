@@ -15,6 +15,11 @@ B 题正式题面有三问。问题分析保留了队内要求的第四问备用
 
 ```bash
 python "代码/q1_reconstruct.py" "../赛题相关/数据" "../制作记录/第一问复算"
+python "代码/q1_validation.py" "../制作记录/第一问复算" "../制作记录/第一问复算/遮蔽与峰形.json"
+python "代码/q1_injection.py" "../制作记录/第一问复算" "../制作记录/第一问复算/注入恢复.json"
+python "代码/q1_surface_checks.py" "../制作记录/第一问复算" "../制作记录/第一问复算/分轴留点.json"
 ```
+
+每个炉次的补点清单包含修复路径，复核清单包含未自动删除的候选连通区。NPZ 的 `surface_censored` 标记含饱和角点的插值单元，形状为时间采样数减一乘波长通道数减一。安装 `matplotlib` 后，可用 `代码/q1_validation_plot.py` 读取遮蔽与峰形 JSON，重绘 `figures/q1-peak-validation.png`。
 
 这份框架用中文供队内起草。英文赛的正式版按组委会规则执行。[组委会写作与提交规范](https://m.saikr.com/contest/notice_detail/50844)
