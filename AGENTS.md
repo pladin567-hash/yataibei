@@ -13,3 +13,4 @@
 
 - 自动化可以读取三条个人分支的开放 PR 和每次提交，并更新对照评论。评论只提供证据和差异。
 - 数据清单、论文段落、参数或代码有变动时，在个人分支的 PR 中写明影响。B 题数据核对可运行 `python -X utf8 .github/scripts/team_review.py verify-data`。
+- 更新论文源稿、插图或附录代码后，从仓库根目录运行 `python -X utf8 论文框架/build_pdf.py`。把更新后的 `论文框架/B题论文.pdf` 和 `论文框架/pdf-build.json` 与源稿一起提交，GitHub Actions 会核对并上传本次的 PDF。
