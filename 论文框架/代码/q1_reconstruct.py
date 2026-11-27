@@ -60,7 +60,7 @@ def detector_scores(normalized, window=TIME_WINDOW):
     return deviation, scale
 
 
-def isolated_points(wavelength, scores, threshold=THRESHOLD):
+def isolated_points(wavelength, scores, threshold=THRESHOLD, review=None):
     deviation, scale = scores
     candidates = deviation > np.maximum(threshold * scale, np.log(1.4))
     labels, count = ndimage.label(candidates, structure=np.ones((3, 3), bool))
@@ -68,6 +68,12 @@ def isolated_points(wavelength, scores, threshold=THRESHOLD):
     for label, (rows, columns) in enumerate(ndimage.find_objects(labels), 1):
         width = wavelength[columns.stop - 1] - wavelength[columns.start]
         is_local[label] = rows.stop - rows.start <= 2 and width <= 2.0
+        if review is not None and not is_local[label]:
+            area = (rows, columns)
+            component = labels[area] == label
+            review.append((rows.start + 1, rows.stop, wavelength[columns.start],
+                           wavelength[columns.stop - 1], int(component.sum()),
+                           float(np.max(deviation[area][component]))))
     return is_local[labels], int(candidates.sum())
 
 
@@ -227,8 +233,10 @@ def build_all(data, out):
         level, normalized = remove_common_level(raw)
         scores = detector_scores(normalized)
         sensitivity = {}
+        review = []
         for k in (8, 10, 12):
-            points, candidates = isolated_points(wavelength, scores, k)
+            points, candidates = isolated_points(wavelength, scores, k,
+                                                  review if k == THRESHOLD else None)
             sensitivity[str(k)] = [candidates, int(points.sum())]
             if k == THRESHOLD:
                 removed = points
@@ -252,6 +260,8 @@ def build_all(data, out):
             "missing": int(missing.sum()), "saturated": int(saturated.sum()),
             "max_frame_ratio": float(np.exp(np.max(np.abs(np.diff(level))))),
             "sensitivity": sensitivity, "knot_error": knot_error,
+            "review_components": len(review),
+            "review_pixels": sum(region[4] for region in review),
             "midpoint_above_limit": int((midpoint > np.log1p(SATURATION) + 1e-10).sum()),
             "midpoint_count": midpoint.size,
             "repaired_at_limit": int(((removed | missing) & (cleaned == SATURATION)).sum()),
@@ -274,6 +284,12 @@ def build_all(data, out):
                 writer.writerow(["missing" if missing[i, j] else "impulse", i + 1,
                                  time[i], wavelength[j], raw[i, j], cleaned[i, j],
                                  REPAIR_METHODS[methods[i, j]]])
+        with (out / f"{heat}_review.csv").open("w", encoding="utf-8-sig",
+                                                newline="") as target:
+            writer = csv.writer(target)
+            writer.writerow(["first_frame", "last_frame", "start_nm", "end_nm",
+                             "candidate_pixels", "max_log_residual"])
+            writer.writerows(review)
         reports.append(report)
         (out / "q1_results.json").write_text(json.dumps(reports, indent=2),
                                               encoding="utf-8")
