@@ -24,29 +24,31 @@ $s_j=1.4826\operatorname{median}_i|r_{ij}-m_j|$，候选格点满足
 \newpage
 \subsubsection{缺口补全与实测值保留}
 
-将 $\Omega_h$ 与原始缺失点集合 $\mathcal M_h$ 合并成补全索引。重新计算帧中位数，此时同时排除待补点和饱和点。对通道 $j$ 的待补点 $(i,j)$，取前后最近两个可用锚点 $\ell$ 与 $r$。先在去除共同亮度后的对数域补全，再恢复该时刻的整帧亮度。
+将 $\Omega_h$ 与 $\mathcal M_h$ 合并为补全索引。重新计算帧中位数，排除待补点和饱和点。对待补点 $(i,j)$，选取同通道前后两锚帧 $\ell,r$，用同一对锚帧计算目标及邻道的时间线性基准 $L_{ik}$。
 \begin{equation}
 \begin{aligned}
-  \widetilde I_{hij}
-  &=\Pi\!\left[\exp\!\left(a_i+(1-u)Z_{\ell j}+uZ_{rj}\right)-1\right],\\
-  u&=\frac{t_i-t_{\ell}}{t_r-t_{\ell}},
+  L_{ik} &= (1-u) Z_{\ell k}+uZ_{rk},\qquad
+  u=\frac{t_i-t_{\ell}}{t_r-t_{\ell}},\\
+  \delta_{ij} &= \operatorname{median}_{k\in\mathcal N_{ij}}(Z_{ik}-L_{ik}),\\
+  \widetilde I_{hij} &= \Pi\!\left[\exp(a_i+L_{ij}+\delta_{ij})-1\right],
   \qquad \Pi(x)=\min\{I_{\max},\max(0,x)\}.
 \end{aligned}
 \end{equation}
-端点以最近锚点延拓。补全过程保留其余有限格点的实际读数，并为饱和格点单独保留上限标记。保形三次 Hermite 插值\cite{fritsch} 作为补全对照，误差比较见表\ref{tab:q1-validation}。
+邻道从目标左右各四个通道中选取，并要求在当前帧和两锚帧均可用。少于三个有效邻道时取 $\delta_{ij}=0$。端点取最近锚点。其余实测格点和饱和标记保留。表\ref{tab:q1-validation} 将该方法与线性和保形三次插值\cite{fritsch} 对照。
 
-\inlinefigure{.95\linewidth}{q1-repaired.png}{光谱缺口补全\label{fig:q1-repaired}}
+\inlinefigure{.92\linewidth}{q1-repaired.png}{光谱缺口补全\label{fig:q1-repaired}}
 
-图\ref{fig:q1-repaired} 中，6C02059 炉在 $189.0$ s、$457.424$ nm 的异常读数由 $5\,485$ 补为 $596.86$。青色菱形显示补全值，空心红圈保留剔除前的高度作为对照。全部补点的坐标和数值见逐炉清单。
+图\ref{fig:q1-repaired} 中，6C02059 炉在 $189.0$ s、$457.424$ nm 的读数由 $5\,485$ 补为 $798.55$。青色菱形为补全值，空心红圈为剔除前的同一格点。其余补全值见逐炉清单。
 
-\subsubsection{双向三次样条重建}
+\subsubsection{对数域双线性曲面重建}
 
-取修复后全网格的对数强度 $\widetilde Y_{ij}=\log(1+\widetilde I_{hij})$。在原生时间和波长坐标上，用插值型三次 B 样条\cite{scipy-spline} 构造张量积曲面
+令 $\widetilde Y_{ij}=\log(1+\widetilde I_{hij})$。对原生网格一个单元内的 $(t,\lambda)$，分别按时间和波长定义相对位置 $u,v\in[0,1]$。取 $b_0(x)=1-x$、$b_1(x)=x$，构造双线性曲面\cite{scipy-spline}
 \begin{equation}
-  F_h(t,\lambda)=\sum_{p,q}c_{hpq}B_p(t)C_q(\lambda),
-  \qquad F_h(t_i,\lambda_j)=\widetilde Y_{ij}.
+  F_h(t,\lambda)=\sum_{r=0}^{1}\sum_{s=0}^{1}
+      b_r(u)b_s(v)\widetilde Y_{i+r,j+s},
+  \qquad \widehat I_h(t,\lambda)=\exp(F_h(t,\lambda))-1 .
 \end{equation}
-令 $\widehat I_h(t,\lambda)=\Pi(\exp(F_h(t,\lambda))-1)$。各炉定义域为其原生采样矩形，域内任意时间和波长均可查询。$F_h$ 在内节点处二阶连续，量程投影后的曲面连续。超过量程的样条值按上限显示。原始饱和标记随数据保留，用于提示光谱峰顶的真实强度无法由该记录确定。
+相邻单元在公共边上取值一致，曲面在各炉采样域内连续。四项权重非负且和为 1，单元内部的强度因而处于四角读数范围内。饱和格点仍带上限标记。
 
 \newpage
 十炉曲面见图\ref{fig:q1-ten}。前沿轴为波长（nm），左斜轴为时间（s），竖轴与色标均为 $\log_{10}(1+I)$。各图采用同一尺度，并在 764 至 771 nm 加入原生波长节点以便观察窄带。图面留白反映炉次的实际采样范围。
@@ -56,7 +58,7 @@ $s_j=1.4826\operatorname{median}_i|r_{ij}-m_j|$，候选格点满足
 \newpage
 \subsubsection{求解结果与留点验证}
 
-表\ref{tab:q1-heats} 汇总十炉的剔除与饱和标记。共补全 20\,212 个孤立格点，占全部格点的 0.0727\%，其余实测格点在修复网格中保持原值。十炉曲面在节点处的最大对数回代误差低于 $1.1\times 10^{-14}$。在相邻时间与波长区间的 27\,782\,634 个中心点上，量程投影前约 0.11\% 的查询值超过上限。该检查用于诊断节点之间的样条过冲。
+表\ref{tab:q1-heats} 汇总十炉的剔除与饱和标记。共补全 20\,212 个孤立格点，占全部格点的 0.0727\%，其余实测格点保留原值。27\,782\,634 个原生单元中心查询值均在量程内。
 
 \begin{center}
 \captionof{table}{十炉剔除与饱和统计}\label{tab:q1-heats}
@@ -94,10 +96,11 @@ $s_j=1.4826\operatorname{median}_i|r_{ij}-m_j|$，候选格点满足
 \midrule
 直接对数线性 & 12.38 & 48.53 & 18.11 & 69.50 \\
 直接对数保形三次 & 12.10 & 48.39 & 18.28 & 68.86 \\
-去共同亮度后线性 & \textbf{5.46} & \textbf{23.54} & \textbf{6.58} & \textbf{29.20} \\
+去共同亮度后线性 & 5.46 & 23.54 & 6.58 & 29.20 \\
 去共同亮度后保形三次 & 5.50 & 23.64 & 6.79 & 29.55 \\
+时间线性与邻谱修正 & \textbf{1.35} & \textbf{5.62} & \textbf{1.40} & \textbf{5.90} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-误差下降主要来自共同亮度校正。相同校正下，线性补点在两种遮蔽尺度的中位数和第 90 百分位误差均略低。遮蔽结果衡量局部恢复能力，真实异常点的无干扰真值仍未知。
+邻道的同帧变化补充了单通道时间线性插值的信息。试验给出可控缺口的恢复误差，真实异常点的无干扰读数仍无法直接观测。

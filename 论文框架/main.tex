@@ -119,7 +119,7 @@
 \inlinefigure{.93\linewidth}{problem-workflow.png}{B 题总体流程}
 
 \subsection{问题一}
-火焰光谱同时含有窄发射带、整帧共同亮度变化和孤立毛刺。先在对数域扣除帧级共同亮度，沿时间计算各通道的稳健偏差，再以候选点在两个方向上的跨度区分孤立异常与持续谱结构。饱和单独记录。对短缺口先还原局部谱形，再恢复该时刻的亮度。以分别沿时间、波长的三次样条构造连续曲面，并用单点和连续四帧遮蔽检验补全方法。
+火焰光谱同时含有窄发射带、整帧共同亮度变化和孤立毛刺。先在对数域扣除帧级共同亮度，沿时间计算各通道的稳健偏差，再按时间和波长跨度筛选异常。饱和单独标记。用同通道前后帧估计缺口，再依据邻道同帧偏差修正。依据遮蔽对照选定补全方法，在原生网格上用对数域双线性插值构造连续曲面。
 
 \subsection{问题二}
 \todo{待补充。}
@@ -157,6 +157,7 @@
 & $\kappa$ & & 异常判定的稳健尺度倍数。 & \\\midrule
 & $\Omega_h$ & & 炉次 $h$ 的异常点索引集合。 & \\\midrule
 & $\mathcal M_h$ & & 炉次 $h$ 的原始缺失点索引集合。 & \\\midrule
+& $L_{ik},\ \delta_{ij}$ & & 通道 $k$ 的时间线性基准，与补点 $(i,j)$ 的邻谱修正项。 & \\\midrule
 & $\widetilde I_{hij}$ & & 补全后的格点光谱读数。 & \\\midrule
 & $F_h(t,\lambda)$ & & 插值所得的连续对数光谱场。 & \\\midrule
 & $\widehat I_h(t,\lambda)$ & & 量程投影后的连续光谱强度。 & \\\midrule
@@ -202,7 +203,7 @@ $\kappa$ & 原始候选点 & 剔除点 & 3 倍尖峰（\%） & 5 倍尖峰（\%�
 
 \section{模型推广与评价}
 \subsection{初步评价}
-按通道计算稳健残差，可避开持续窄带的静态高值。双向跨度限制与两尺度遮蔽分别约束异常判定和补点误差。帧级共同亮度包含真实火焰变化与测量链变化的可能影响。现有工作簿无法辨识二者，修复因此保留每帧的绝对强度水平。长时连续缺测或饱和平台的真实强度仍需额外观测。
+单用邻波长残差能更灵敏地回收注入尖峰，但在两个候选谱带的 388 个持续局部峰格点中标出 45 个，时间残差标出 4 个。因此保留时间判据。另以奇、偶两种采样相位组成粗网格，留出约 1\,381 万个实测点。双线性和双三次的全谱中位误差分别为 12.75\% 和 13.16\%，前者保持原生单元四角的范围。
 
 \subsection{改进与推广}
 如获得曝光和标定记录，可用它们核对帧级突跳并校验强度标度。用于在线推断时，应以单侧时间窗口重做检测与验证。跨炉比较可在共同波长区间 340.535 至 1023.303 nm 查询，并随读数携带饱和及补全标记。
@@ -235,10 +236,10 @@ SciPy. \textit{RectBivariateSpline}.
 \subsection*{\texorpdfstring{\hypertarget{appendix-clean}{A.2 异常处理与缺失补全}}{A.2 异常处理与缺失补全}}
 \addcontentsline{toc}{subsection}{A.2 异常处理与缺失补全}
 \lstinputlisting[style=appendixcode,language=Python,firstline=54,lastline=62,firstnumber=54]{代码/q1_reconstruct.py}
-\lstinputlisting[style=appendixcode,language=Python,firstline=80,lastline=93,firstnumber=80]{代码/q1_reconstruct.py}
+\lstinputlisting[style=appendixcode,language=Python,firstline=78,lastline=91,firstnumber=78]{代码/q1_reconstruct.py}
 
 \subsection*{\texorpdfstring{\hypertarget{appendix-build}{A.3 曲面重建与验证}}{A.3 曲面重建与验证}}
 \addcontentsline{toc}{subsection}{A.3 曲面重建与验证}
-\lstinputlisting[style=appendixcode,language=Python,firstline=96,lastline=104,firstnumber=96]{代码/q1_reconstruct.py}
-完整程序见代码目录的 \texttt{q1\_reconstruct.py}，包括十炉批处理、遮蔽验证、尖峰注入和逐格点补全清单。
+\lstinputlisting[style=appendixcode,language=Python,firstline=112,lastline=120,firstnumber=112]{代码/q1_reconstruct.py}
+复算、遮蔽与注入程序见代码目录的 \texttt{q1\_reconstruct.py}。
 \end{document}
