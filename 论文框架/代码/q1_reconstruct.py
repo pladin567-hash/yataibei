@@ -13,6 +13,13 @@ from scipy.interpolate import PchipInterpolator, RectBivariateSpline
 SATURATION = 65535
 THRESHOLD = 10
 TIME_WINDOW = 5
+PEAK_BANDS = ((587, 592), (764, 771))
+
+
+def peak_band_channels(wavelength):
+    return np.logical_or.reduce([
+        (lower <= wavelength) & (wavelength <= upper) for lower, upper in PEAK_BANDS
+    ])
 
 
 def read_heat(path):
@@ -62,7 +69,7 @@ def isolated_points(wavelength, scores, threshold=THRESHOLD):
     return is_local[labels], int(candidates.sum())
 
 
-def fill_columns(time, values, targets, cubic, neighbor_correction):
+def fill_columns(time, values, targets, cubic, neighbor_correction, narrow_channels=None):
     filled = values.copy()
     for j in np.flatnonzero(targets.any(axis=0)):
         y, selected = values[:, j], targets[:, j]
@@ -88,19 +95,25 @@ def fill_columns(time, values, targets, cubic, neighbor_correction):
             residual = values[np.ix_(inside, band)] - reference
             supported = np.isfinite(residual).sum(axis=1) >= 3
             if supported.any():
-                filled[inside[supported], j] += np.nanmedian(residual[supported], axis=1)
+                adjustment = np.nanmedian(residual[supported], axis=1)
+                if narrow_channels is not None and narrow_channels[j]:
+                    nearby = residual[supported][:, np.abs(band - j) <= 2]
+                    enough = np.isfinite(nearby).sum(axis=1) >= 3
+                    adjustment[enough] = np.nanmedian(nearby[enough], axis=1)
+                filled[inside[supported], j] += adjustment
     return filled
 
 
 def repaired_grid(time, intensity, targets, cubic=False, common_level=True,
-                  neighbor_correction=False):
+                  neighbor_correction=False, wavelength=None):
     observed = np.where(targets, np.nan, intensity)
     if common_level:
         level, normalized = remove_common_level(observed)
     else:
         level = np.zeros(len(time))
         normalized = np.log1p(np.where(observed < SATURATION, observed, np.nan))
-    repaired = fill_columns(time, normalized, targets, cubic, neighbor_correction)
+    narrow = peak_band_channels(wavelength) if wavelength is not None else None
+    repaired = fill_columns(time, normalized, targets, cubic, neighbor_correction, narrow)
     output = intensity.copy()
     rows, columns = np.where(targets)
     output[rows, columns] = np.clip(
@@ -150,8 +163,11 @@ def validate(time, wavelength, raw, removed, rng):
             ("common_linear", False, True, False),
             ("common_pchip", True, True, False),
             ("common_linear_neighbor", False, True, True),
+            ("band_adaptive", False, True, True),
         ):
-            rebuilt = repaired_grid(time, raw, targets, cubic, common_level, neighbor_correction)
+            bands = wavelength if name == "band_adaptive" else None
+            rebuilt = repaired_grid(time, raw, targets, cubic, common_level,
+                                    neighbor_correction, bands)
             error = 100 * np.abs(rebuilt[held] - raw[held]) / raw[held]
             methods[name] = np.round(np.percentile(error, [50, 90]), 4).tolist()
         result[label] = {"points": int(held.sum()), "methods": methods}
@@ -206,7 +222,8 @@ def build_all(data, out):
                 removed = points
         missing = ~np.isfinite(raw)
         saturated = raw >= SATURATION
-        cleaned = repaired_grid(time, raw, removed | missing, neighbor_correction=True)
+        cleaned = repaired_grid(time, raw, removed | missing, neighbor_correction=True,
+                                wavelength=wavelength)
         retained = ~(removed | missing)
         assert np.array_equal(cleaned[retained], raw[retained])
         spline = log_spectrum_surface(time, wavelength, cleaned)
