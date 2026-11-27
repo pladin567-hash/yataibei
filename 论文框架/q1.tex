@@ -1,118 +1,209 @@
-\subsubsection{原始数据与光谱散点}
+\providecommand{\BOneStep}[1]{\text{\IfFontExistsTF{Segoe UI Symbol}{\fontspec{Segoe UI Symbol}}{\fontspec{DejaVu Sans}}#1}}
 
-每炉取表头对应的 2\,047 个通道，以首帧为时间原点。十炉共 13\,589 帧、27\,816\,683 个格点，单炉含 775 至 1\,555 帧。未检出原始缺失。记录值为 93 至 65\,535，达到上限的 14\,805 点单独标记。各炉在原生网格上计算。图\ref{fig:q1-raw} 展示 6C02059 炉的局部散点与一个通道的时间轨迹。
+\subsubsection{原始光谱与数据表示}
 
-\inlinefigure{.78\linewidth}{q1-raw.png}{原始光谱散点\label{fig:q1-raw}}
+附件 1 至 10 共记录十炉、13\,589 帧、27\,816\,683 个光强格点。相邻帧间隔为 \(0.5\) 秒，每帧 2\,047 个波长，波长坐标取各工作簿实际表头。原始光谱无缺测，14\,805 个满量程读数单独记为饱和。以下省略炉次下标。
 
-\subsubsection{异常识别与谱峰保留}
+\inlinefigure{.96\linewidth}{q1-draft-01-raw.png}{原始光谱散点\label{fig:b1-draft-raw}}
 
-记 $Y_{ij}=\log(1+I_{hij})$，以下推导省略炉次下标。以当前帧未饱和通道的中位数 $a_i$ 表示共同亮度，再由去除共同亮度后的谱形 $Z_{ij}$ 计算残差。
+图 \ref{fig:b1-draft-raw} 的 B1 与 B2 分别放大全域图中框选的波长过渡带和窄窗口。波长决定点色，光强采用对数刻度。将每帧光谱拆成共同亮度和局部谱形。
 \begin{equation}
-  a_i=\operatorname{median}_{j:\,I_{hij}<I_{\max}} Y_{ij},
-  \qquad Z_{ij}=Y_{ij}-a_i,\qquad
-  r_{ij}=Z_{ij}-\operatorname{median}_{|k-i|\le 2}Z_{kj}.
+\left\{
+\begin{aligned}
+Y &= \log(1+I), &&\BOneStep{①}\\[2pt]
+a(t) &= \operatorname{median}_{\lambda\,\text{可用}}Y(t,\lambda),
+   &&\BOneStep{②}\\[2pt]
+Z &= Y-a(t). &&\BOneStep{③}
+\end{aligned}
+\right.
 \end{equation}
-中值窗口在边缘按最近帧延拓，排除饱和和缺失项。令 $m_j=\operatorname{median}_i r_{ij}$，
-$s_j=1.4826\operatorname{median}_i|r_{ij}-m_j|$，候选格点满足
-\begin{equation}
-  |r_{ij}-m_j|>\max\{\kappa s_j,\,\log(1.4)\},\qquad \kappa=10.
-\end{equation}
-仅将覆盖至多两帧、波长跨度不超过 2 nm 的候选八邻接分量纳入 $\Omega_h$。其余 1\,292 个连通分量保留原始读数，并记录时波范围供复核。图\ref{fig:q1-marked} 中的红菱形为判定的孤立异常。
+掩码确定后重算 \(a(t)\)。饱和点保留原始记录和删失标志，退出正常锚点集合。
 
-\inlinefigure{.78\linewidth}{q1-marked.png}{孤立异常标记\label{fig:q1-marked}}
+\subsubsection{异常候选识别与严格遮蔽}
 
-\newpage
-\subsubsection{缺口补全与实测值保留}
+记 \(Z_{ij}=Z(t_i,\lambda_j)\)。沿同一波长用五帧时间中位数作基准 \(r_{ij}=Z_{ij}-\operatorname{median}_{|k-i|\leq2}Z_{kj}\)。令 \(m_j=\operatorname{median}_i r_{ij}\)，\(s_j=1.4826\operatorname{median}_i|r_{ij}-m_j|\)。时间中位数判据为
+\[
+|r_{ij}-m_j|>\max\{10s_j,\log(1.4)\}.
+\]
 
-将 $\Omega_h$ 与 $\mathcal M_h$ 合并为补全索引。重新计算帧中位数，排除待补点和饱和点。对待补点 $(i,j)$，选取同通道前后两锚帧 $\ell,r$，用同一对锚帧计算目标及邻道的时间线性基准 $L_{ik}$。
+另计算同帧邻波长残差、时间二阶差分残差、扣除邻谱共同变化后的残差及局部二次拟合残差。拟合残差用目标两侧的实测估计，目标格、紧邻两道与前四类候选均退出该局部拟合。各判据沿用预设阈值。
 \begin{equation}
 \begin{aligned}
-  L_{ik} &= (1-u) Z_{\ell k}+uZ_{rk},\qquad
-  u=\frac{t_i-t_{\ell}}{t_r-t_{\ell}},\\
-  \delta_{ij} &= \operatorname{median}_{k\in\mathcal N_{ij}}(Z_{ik}-L_{ik}),\\
-  \widetilde I_{hij} &= \Pi\!\left[\exp(a_i+L_{ij}+\delta_{ij})-1\right],
-  \qquad \Pi(x)=\min\{I_{\max},\max(0,x)\}.
+\mathcal M &= \bigcup_{m=1}^{5}\mathcal M^{(m)},\\
+\mathcal O &= \bigl(\mathcal M\cup\mathcal S\bigr)^{\mathsf c},
 \end{aligned}
 \end{equation}
-候选谱带 587--592 nm 与 764--771 nm 内优先取左右各两道，其他波段取各四道。邻道须在当前帧和两锚帧均有效。窄邻域不足三道时改用宽邻域，宽邻域也不足时取 $\delta_{ij}=0$。端点取最近锚点。表\ref{tab:q1-validation} 给出与线性及保形三次插值\cite{fritsch}的对照。
+其中 \(\mathcal S\) 为饱和集合。二维 \(7\) 帧乘 \(5\) 通道中位数与短连通簇判据提供旁证。五类判据的并集含 185\,779 个候选点，统一遮蔽，不参与参考筛选和模型拟合。其余 27\,616\,099 个未饱和格点保持实测原值。
 
-\inlinefigure{.92\linewidth}{q1-repaired.png}{光谱缺口补全\label{fig:q1-repaired}}
+\inlinefigure{.96\linewidth}{q1-draft-02-masked.png}{异常候选标记\label{fig:b1-draft-mask}}
 
-图\ref{fig:q1-repaired} 中，6C02059 炉在 $189.0$ s、$457.424$ nm 的读数由 $5\,485$ 补为 $798.55$。青色菱形为补全值，空心红圈为剔除前的同一格点。其余补全值见逐炉清单。
+图 \ref{fig:b1-draft-mask} 以红色显示相同两个窗口内的候选点。6C02107 炉在 463.5 秒急暗，767.726 nm 原读数为 1\,162，同帧两侧实测估计为 1\,176.10。
 
-\subsubsection{对数域双线性曲面重建}
+\subsubsection{格点补值与原值复核}
 
-令 $\widetilde Y_{ij}=\log(1+\widetilde I_{hij})$。对原生网格一个单元内的 $(t,\lambda)$，分别按时间和波长定义相对位置 $u,v\in[0,1]$。取 $b_0(x)=1-x$、$b_1(x)=x$，构造双线性曲面\cite{scipy-spline}
+以\textbf{同炉相似帧}处理宽缺口与目标谱带。取待补点左右各最多六个有效波长，得到锚点集合 \(\mathcal N_j\)。每侧至少三个且距目标不超过 12 nm。参考帧必须在全部锚点及目标波长有可用实测，候选库至少含 70 帧。
+
+用两侧锚点把参考帧 \(s\) 的谱形对齐到目标帧 \(i\)。
+\[
+\delta_s=\frac{1}{|\mathcal N_j|}\sum_{\ell\in\mathcal N_j}(Z_{i\ell}-Z_{s\ell}).
+\]
+按锚点起伏的相似程度排序，略惩罚过大的亮度修正。
+\[
+d_s^2=\frac{1}{|\mathcal N_j|}\sum_{\ell\in\mathcal N_j}
+ (Z_{i\ell}-Z_{s\ell}-\delta_s)^2+0.04\delta_s^2.
+\]
+取最相似的九帧 \(\mathcal K_9\)，用其对齐后的目标波长强度给出估计。
 \begin{equation}
-  F_h(t,\lambda)=\sum_{r=0}^{1}\sum_{s=0}^{1}
-      b_r(u)b_s(v)\widetilde Y_{i+r,j+s},
-  \qquad \widehat I_h(t,\lambda)=\exp(F_h(t,\lambda))-1 .
+\widehat I_{ij}=\exp\!\left(a_i+\operatorname{median}_{s\in\mathcal K_9}
+   (Z_{sj}+\delta_s)\right)-1 .
 \end{equation}
-相邻单元在公共边上取值一致，曲面在各炉采样域内连续。四项权重非负且和为 1，单元内部的强度处于四角范围内。含饱和角点的单元单独标记，覆盖十炉共 27\,972 个单元。
 
-\newpage
-十炉曲面见图\ref{fig:q1-ten}。前沿轴为波长（nm），左斜轴为时间（s），竖轴与色标均为 $\log_{10}(1+I)$。各图采用同一尺度，并在 764 至 771 nm 加入原生波长节点以便观察窄带。图面留白反映炉次的实际采样范围。
+\textbf{邻谱岭回归}用于普通单点、时间端部和 \(4\) 帧乘 \(7\) 通道试验所代表的缺口。令 \(\boldsymbol z_s\) 为参考帧两侧锚点的谱形值向量，用同炉参考帧估计截距 \(b\) 和回归系数 \(\boldsymbol\beta\)。
+\[
+\min_{b,\boldsymbol\beta}\sum_{s}
+ (Z_{sj}-b-\boldsymbol\beta^{\mathsf T}\boldsymbol z_s)^2
+  +\rho\|\boldsymbol\beta\|_2^2 .
+\]
+将目标帧的锚点向量 \(\boldsymbol z_i\) 代入，再恢复该帧的共同亮度。
+\begin{equation}
+\widehat I_{ij}=\exp\!\left(a_i+\widehat b+\widehat{\boldsymbol\beta}^{\mathsf T}\boldsymbol z_i\right)-1 .
+\end{equation}
+目标谱带单点、\(2\) 帧乘 \(5\) 通道或 \(4\) 帧乘 \(17\) 通道的试验对应相似帧。波长两端用八个同炉谱形基底。两侧观测或参考帧不足时回退至时间线性与邻谱修正，并在结果表中保留支撑标志。
 
-\inlinefigure{.94\linewidth}{q1-ten-surfaces.png}{十炉连续火焰光谱\label{fig:q1-ten}}
+以下是插入值与原数据值的比较。
 
-\newpage
-\subsubsection{求解结果与留点验证}
+\inlinefigure{\linewidth}{q1-draft-03-repaired.png}{6C02059 炉候选点补值前后对照\label{fig:b1-draft-fill}}
 
-表\ref{tab:q1-heats} 汇总十炉的剔除与饱和标记。共补全 20\,212 个孤立格点，占全部格点的 0.0727\%，其余实测格点保留原值。27\,782\,634 个原生单元中心均通过四角范围检查。
+\subsubsection{补值验证}
+\label{sec:q1-validation}
+
+\textbf{验证设计：}\par\nopagebreak
+第一问共做八项核验，具体如下：\par\nopagebreak\smallskip
+\begingroup
+\edef\BOneGridInset{\the\parindent}
+\small
+\renewcommand{\arraystretch}{1.40}
+\noindent\hspace*{\BOneGridInset}%
+\begin{tabularx}{\dimexpr\linewidth-\BOneGridInset-\BOneGridInset\relax}{@{}>{\raggedright\arraybackslash}X@{\hspace{1em}}>{\raggedright\arraybackslash}X@{}}
+\toprule
+独立实测盲测 & 钠钾候选谱带的峰形复核 \\
+人工坏点注入后的检出与恢复试验 & 去掉形态判据后的峰高对照 \\
+整帧急暗与短时平滑峰的保留试验 & 未遮蔽格点的原值与输出量程核对 \\
+粗网格之间的实测留点验证 & 连续谱的 Wien 比值一致性检验 \\
+\bottomrule
+\end{tabularx}\par
+\endgroup\medskip
+
+以下仅详述独立盲测的建立与钠钾候选谱带的峰形复核。\par\smallskip
+
+\textbf{建立独立盲测：}\par\nopagebreak
+用五炉确定补法，另五炉从通过筛查的未饱和实测中留出 \(12\,640\) 个点。七类缺口包括普通单点、谱带单点、\(2\times5\)、\(4\times7\)、\(4\times17\)（帧数 \(\times\) 通道数）、波长两端和时间首尾。各补法共用遮蔽输入，以实测 \(I_k\) 和补值 \(\widehat I_k\) 计算误差。
+\begin{equation}
+e_k=100\%\,\frac{\lvert\widehat I_k-I_k\rvert}{I_k}.
+\end{equation}
+
+\textbf{钠钾候选谱带的峰形复核：}\par\nopagebreak
+在钠 I、钾 I 的名义双线附近\footnote{参考 \href{https://physics.nist.gov/PhysRefData/Handbook/Tables/sodiumtable2.htm}{NIST 钠谱线表}与 \href{https://physics.nist.gov/PhysRefData/Handbook/Tables/potassiumtable3_a.htm}{NIST 钾谱线表}。}留出 \(415\) 个未饱和峰顶。用九通道内的最大值作峰高，以两端连线为背景，用梯形法求高于背景部分的净面积。记原净面积为 \(A\)，补值后的净面积为 \(\widehat A\)。
+\begin{equation}
+e_A=100\%\,\frac{\lvert\widehat A-A\rvert}{A}.
+\end{equation}
+原邻谱法、同炉相似帧和邻谱岭回归的峰高误差中位数分别为 \(1.58\%\)、\(1.84\%\)、\(2.46\%\)，净面积误差中位数分别为 \(2.47\%\)、\(3.89\%\)、\(4.79\%\)。峰顶复核以原邻谱法为基线。
+
+\par\addvspace{\baselineskip}\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\indent
+\textbf{按缺口选择补法：}\par
+不同补法的误差随缺口类型而变。根据选型炉的结果，普通单点、时间首尾及 \(4\times7\) 缺口用邻谱岭回归，谱带单点、\(2\times5\) 及 \(4\times17\) 缺口用同炉相似帧，波长两端用八个谱形基底。表 \ref{tab:b1-draft-impute} 和表 \ref{tab:b1-draft-impute-baselines} 列出采用的补法与基线，以及它们在同批盲测点上的误差。
+
+\par\smallskip\noindent
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.35}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\begin{minipage}[t]{.478\linewidth}
+\vspace{0pt}\small
+\captionof{table}{按缺口采用的补法}\label{tab:b1-draft-impute}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.35\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.22\linewidth}@{}}
+\toprule
+补法 & 缺口类型 & 中位误差\\
+\midrule
+邻谱岭回归 & 普通单点 & \(1.06\%\)\\
+同炉相似帧 & \(4\) 帧 \(\times\) \(17\) 通道 & \(0.96\%\)\\
+八个谱形基底 & 波长两端 & \(3.32\%\)\\
+\bottomrule
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{.478\linewidth}
+\vspace{0pt}\small
+\captionof{table}{同缺口的基线补法}\label{tab:b1-draft-impute-baselines}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.35\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.22\linewidth}@{}}
+\toprule
+补法 & 缺口类型 & 中位误差\\
+\midrule
+时间线性 & 普通单点 & \(5.42\%\)\\
+最小曲率 & \(4\) 帧 \(\times\) \(17\) 通道 & \(20.21\%\)\\
+单侧波长线性 & 波长两端 & \(5.42\%\)\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\end{minipage}
+\par\addvspace{\baselineskip}
+
+全部盲测点的平均绝对百分比误差为 \(\mathbf{1.99\%}\)（约 \(2\%\)），中位数为 \(1.07\%\)。
+
+\medskip
+\textbf{筛查复核：}\par\nopagebreak
+\(9\,600\) 个注入坏点中检出 \(9\,555\) 个，\(9\,409\) 个重建读数与原实测相差不超过 \(10\%\)。\(7\,200\) 个短时平滑峰控制点中有 \(5\,071\) 个被标记。原值与补值相差约 \(15\%\) 以上时，用两侧实测复核。该规则在注入试验中误放回 \(1\) 个已知坏点，现场 \(819\) 个候选列入复核清单。
+
+\subsubsection{连续曲面构造与比较}
+
+补齐格点后，在相邻两采样时刻和相邻两波长之间构造曲面。令 \(u=(t-t_i)/(t_{i+1}-t_i)\)，\(v=(\lambda-\lambda_j)/(\lambda_{j+1}-\lambda_j)\)，\(b_0(s)=1-s,\ b_1(s)=s\)。以 \(\widetilde Y_{ij}=\log(1+\widetilde I_{ij})\) 定义
+\begin{equation}
+F(t,\lambda)=\exp\!\left(\sum_{r=0}^1\sum_{s=0}^1
+b_r(u)b_s(v)\widetilde Y_{i+r,j+s}\right)-1 .
+\end{equation}
+四项权重非负且和为一，公共边由相同节点确定。曲面经过原网格节点，格内光强位于四角光强范围内。图 \ref{fig:b1-draft-ten} 展示十炉的全域曲面。各炉按波长着色，统一视角、色标和光强刻度。
+
+\inlinefigure{.99\linewidth}{q1-draft-04-ten-surfaces.png}{十炉连续光谱曲面\label{fig:b1-draft-ten}}
+
+在五个复核炉上，两种插值共用时间和波长奇偶交错的粗网格，留出 50\,000 个普通观测点与 4\,000 个目标谱带点。表 \ref{tab:b1-draft-surface} 比较留点相对误差。
 
 \begin{center}
-\captionof{table}{十炉剔除与饱和统计}\label{tab:q1-heats}
-\small
-\begin{tabular}{llrrr}
+\begin{minipage}{.9\linewidth}\centering\small
+\captionof{table}{两种连续曲面插值的留出相对误差（\%）}\label{tab:b1-draft-surface}
+\begin{tabular}{lrrr}
 \toprule
-附件 & 炉号 & 帧数 & 孤立异常点 & 饱和点 \\
+插值方法 & 普通点中位数 & 普通点 P90 & 谱带点 P90\\
 \midrule
-1 & 6B03205 & 1479 & 1289 & 0 \\
-2 & 6B03206 & 1311 & 1316 & 13 \\
-3 & 6B03270 & 1413 & 738 & 0 \\
-4 & 6B03271 & 1420 & 681 & 10 \\
-5 & 6C02057 & 775 & 2494 & 4168 \\
-6 & 6C02058 & 1343 & 1937 & 5805 \\
-7 & 6C02059 & 1555 & 2071 & 100 \\
-8 & 6C02060 & 1373 & 3010 & 326 \\
-9 & 6C02107 & 1459 & 4543 & 2110 \\
-10 & 6C02108 & 1461 & 2133 & 2273 \\
-\midrule
-合计 & & 13589 & 20212 & 14805 \\
+对数双线性 & 13.05 & 52.56 & 70.74\\
+时间 PCHIP、波长线性 & 12.88 & 52.53 & 71.77\\
 \bottomrule
 \end{tabular}
+\end{minipage}
 \end{center}
 
-对同一组可用格点实施两类遮蔽。每炉随机选取 1\,200 个不同通道，分别遮蔽单点或其中连续四帧。补全前遮住真值，并用剩余观测重新估计帧共同亮度。逐炉计算相对绝对误差的中位数与第 90 百分位数，再对十炉取中位数。
+时间 PCHIP、波长线性的普通点误差略低。对数双线性将谱带点的 P90 从 71.77\% 降至 70.74\%，因此用于十炉连续曲面重建。留点实验衡量缩采样后的恢复能力，亚帧变化仍受 \(0.5\) 秒观测间隔限制。
 
-\begin{center}
-\captionof{table}{相同遮蔽样本的补全误差（\%）}\label{tab:q1-validation}
-\small
-\begin{tabular}{lrrrr}
-\toprule
-& \multicolumn{2}{c}{单点} & \multicolumn{2}{c}{连续四帧} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-方法 & 中位数 & 第 90 百分位 & 中位数 & 第 90 百分位 \\
-\midrule
-直接对数线性 & 12.38 & 48.53 & 18.11 & 69.50 \\
-直接对数保形三次 & 12.10 & 48.39 & 18.28 & 68.86 \\
-去共同亮度后线性 & 5.46 & 23.54 & 6.58 & 29.20 \\
-去共同亮度后保形三次 & 5.50 & 23.64 & 6.79 & 29.55 \\
-时间线性与固定邻域 & 1.35 & 5.62 & 1.40 & 5.90 \\
-时间线性与分波段邻域 & \textbf{1.34} & \textbf{5.60} & \textbf{1.40} & \textbf{5.90} \\
-\bottomrule
-\end{tabular}
-\end{center}
+\subsubsection{切片函数、四变量方程与物理检验}
 
-邻道的同帧变化补充了单通道时间线性插值的信息。试验给出可控缺口的恢复误差，真实异常点的无干扰读数仍无法直接观测。
+\textbf{固定时间或波长。} 固定 \(t=t_i\)，用同帧可用波长的 PCHIP 构造 \(g_i(\lambda)\)。固定 \(\lambda=\lambda_j\)，沿该波长的时间序列估计 \(Z_j(t)\)，加回帧亮度得到 \(h_j(t)=\exp[a(t)+Z_j(t)]-1\)。同时变化时，用全局二次拟合仪器强度。
+\[
+Q_2(t,\lambda)=b_0+b_1t+b_2\lambda+b_3t^2+b_4t\lambda+b_5\lambda^2 .
+\]
+这些函数从遮蔽后的原始观测拟合。在第 \ref{sec:q1-validation} 节的同一批 \(12\,640\) 个独立盲测点上，波长切片、带同帧亮度的时间切片、全局二次分别为 2.11\%、6.49\%、42.31\% 的中位误差。同一曲面的两条代入切片可用于查询，以上独立拟合则用于比较两方向的信息强弱。
 
-\newpage
-\subsubsection{谱峰保真与模型适用范围}
+\textbf{加入吹氧的四变量拟合。} 令 \(q(t)\) 为原始累计吹氧量，\(v(t)\) 为含当前帧在内的最近六帧单侧斜率。把时间、波长、累计氧量和估计流量归一化为
+\[
+\boldsymbol x=\left(t/600,\;(\lambda-700)/350,\;q(t)/4000,\;v(t)/10\right).
+\]
+在对数强度上拟合带岭惩罚的二次式。
+\begin{equation}
+G(\boldsymbol x)=\beta_0+\sum_a\beta_a x_a+\sum_{a\leq b}\gamma_{ab}x_ax_b .
+\end{equation}
+给定一炉的氧量和流量轨迹后，\(G(t,\lambda,q(t),v(t))\) 投回时波平面。五炉拟合，另五炉共 40\,000 个实测格点复核。只用时间和波长的中位数 / P90 为 45.61\% / 163.35\%，加入吹氧为 45.20\% / 223.16\%。四变量式保留与第二问的吹氧接口，可用于探索工况相关性。实时预测增益需要第三问用当时可用信号单独评价。
 
-\textbf{候选谱带。} 独立遮蔽 3\,500 个实测点，分波段邻域将逐炉误差中位数再取中位的结果由 1.27\% 降至 1.13\%。对 112 个持续局部峰单独遮蔽峰顶，并以窗口两端连线为背景计算净峰面积。峰高和净峰面积的误差中位数分别从 2.68\% 降至 1.54\%、从 5.36\% 降至 4.07\%。峰位误差的逐炉 P90 再取中位从 0.328 nm 降至 0.185 nm。图\ref{fig:q1-peak-validation} 给出尾部误差对照。
-
-\inlinefigure{.97\linewidth}{q1-peak-validation.png}{候选谱带与峰形验证\label{fig:q1-peak-validation}}
-
-\textbf{成片缺口与端到端恢复。} 4 帧乘 7 通道遮蔽中，分波段邻域和固定邻域的误差中位数均为 2.70\%。对 5\,000 个已知扰动格点，重跑检测和修复后，正、负单点在原值 10\% 以内的比例分别为 79.3\% 和 78.8\%，正、负双帧三通道簇相应为 72.1\% 和 73.5\%。该统计包含漏检。
-
-\textbf{曲面分轴对照。} 奇偶两相位分别遮蔽时间或波长节点，单独时间留点的对数域插值误差中位数为 12.57\%，单独波长留点为 1.39\%。单独时间留点的 P90 从强度域线性的 48.21\% 降至对数域线性的 46.56\%。本数据中的采样间隔内细节主要受时间分辨率限制。
+\textbf{热辐射一致性。} 在连续背景谱窗，由 Wien 近似，若波长响应固定且变化主要表现为标量增益，则有
+\begin{equation}
+\log I(t,\lambda)-\log I(t_0,\lambda)
+\simeq A_t+\frac{hc}{k_{\rm B}\lambda}
+\left(\frac{1}{T(t_0)}-\frac{1}{T(t)}\right).
+\end{equation}
+拟合用双方均有效、未饱和且远离窄谱带的波长\footnote{参见 \href{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication250-43.pdf}{NIST 辐射测温定标资料}。}。交付稿十炉逐帧回归的炉内 \(R^2\) 中位数介于约 0.32 和 0.99。钠、钾带用于验证局部峰形，辐射式用于核对宽带背景。解释绝对炉温仍需仪器响应、发射率和独立温度参照。
