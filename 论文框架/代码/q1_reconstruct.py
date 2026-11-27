@@ -14,6 +14,8 @@ SATURATION = 65535
 THRESHOLD = 10
 TIME_WINDOW = 5
 PEAK_BANDS = ((587, 592), (764, 771))
+REPAIR_METHODS = {0: "observed", 1: "temporal", 2: "wide_neighbors",
+                  3: "near_neighbors", 4: "endpoint"}
 
 
 def peak_band_channels(wavelength):
@@ -69,7 +71,8 @@ def isolated_points(wavelength, scores, threshold=THRESHOLD):
     return is_local[labels], int(candidates.sum())
 
 
-def fill_columns(time, values, targets, cubic, neighbor_correction, narrow_channels=None):
+def fill_columns(time, values, targets, cubic, neighbor_correction, narrow_channels=None,
+                 methods=None):
     filled = values.copy()
     for j in np.flatnonzero(targets.any(axis=0)):
         y, selected = values[:, j], targets[:, j]
@@ -79,11 +82,14 @@ def fill_columns(time, values, targets, cubic, neighbor_correction, narrow_chann
         t, z = time[good], y[good]
         rows = np.flatnonzero(selected)
         query = np.clip(time[rows], t[0], t[-1])
+        interior = (time[rows] > t[0]) & (time[rows] < t[-1])
+        if methods is not None:
+            methods[rows, j] = np.where(interior, 1, 4)
         filled[selected, j] = (
             PchipInterpolator(t, z)(query) if cubic else np.interp(query, t, z)
         )
         if neighbor_correction:
-            inside = rows[(time[rows] > t[0]) & (time[rows] < t[-1])]
+            inside = rows[interior]
             anchors = np.flatnonzero(good)
             pos = np.searchsorted(anchors, inside)
             left, right = anchors[pos - 1], anchors[pos]
@@ -96,16 +102,20 @@ def fill_columns(time, values, targets, cubic, neighbor_correction, narrow_chann
             supported = np.isfinite(residual).sum(axis=1) >= 3
             if supported.any():
                 adjustment = np.nanmedian(residual[supported], axis=1)
+                if methods is not None:
+                    methods[inside[supported], j] = 2
                 if narrow_channels is not None and narrow_channels[j]:
                     nearby = residual[supported][:, np.abs(band - j) <= 2]
                     enough = np.isfinite(nearby).sum(axis=1) >= 3
                     adjustment[enough] = np.nanmedian(nearby[enough], axis=1)
+                    if methods is not None:
+                        methods[inside[supported][enough], j] = 3
                 filled[inside[supported], j] += adjustment
     return filled
 
 
 def repaired_grid(time, intensity, targets, cubic=False, common_level=True,
-                  neighbor_correction=False, wavelength=None):
+                  neighbor_correction=False, wavelength=None, *, return_methods=False):
     observed = np.where(targets, np.nan, intensity)
     if common_level:
         level, normalized = remove_common_level(observed)
@@ -113,13 +123,15 @@ def repaired_grid(time, intensity, targets, cubic=False, common_level=True,
         level = np.zeros(len(time))
         normalized = np.log1p(np.where(observed < SATURATION, observed, np.nan))
     narrow = peak_band_channels(wavelength) if wavelength is not None else None
-    repaired = fill_columns(time, normalized, targets, cubic, neighbor_correction, narrow)
+    methods = np.zeros(intensity.shape, dtype=np.uint8) if return_methods else None
+    repaired = fill_columns(time, normalized, targets, cubic, neighbor_correction,
+                            narrow, methods)
     output = intensity.copy()
     rows, columns = np.where(targets)
     output[rows, columns] = np.clip(
         np.expm1(repaired[rows, columns] + level[rows]), 0, SATURATION
     )
-    return output
+    return (output, methods) if return_methods else output
 
 
 def log_spectrum_surface(time, wavelength, repaired):
@@ -222,8 +234,8 @@ def build_all(data, out):
                 removed = points
         missing = ~np.isfinite(raw)
         saturated = raw >= SATURATION
-        cleaned = repaired_grid(time, raw, removed | missing, neighbor_correction=True,
-                                wavelength=wavelength)
+        cleaned, methods = repaired_grid(time, raw, removed | missing, neighbor_correction=True,
+                                         wavelength=wavelength, return_methods=True)
         retained = ~(removed | missing)
         assert np.array_equal(cleaned[retained], raw[retained])
         spline = log_spectrum_surface(time, wavelength, cleaned)
@@ -243,21 +255,25 @@ def build_all(data, out):
             "midpoint_above_limit": int((midpoint > np.log1p(SATURATION) + 1e-10).sum()),
             "midpoint_count": midpoint.size,
             "repaired_at_limit": int(((removed | missing) & (cleaned == SATURATION)).sum()),
+            "repair_methods": {label: int((methods == code).sum())
+                               for code, label in REPAIR_METHODS.items() if code},
             "examples": examples,
             "validation": validate(time, wavelength, raw, removed, rng),
         }
         np.savez_compressed(
             out / f"{heat}.npz", t=time, wl=wavelength, raw=raw.astype(np.float32),
             cleaned=cleaned, removed=removed, missing=missing, saturated=saturated,
+            repair_method=methods,
         )
         with (out / f"{heat}_repaired.csv").open("w", encoding="utf-8-sig",
                                                  newline="") as target:
             writer = csv.writer(target)
             writer.writerow(["reason", "frame", "time_s", "wavelength_nm",
-                             "raw", "repaired"])
+                             "raw", "repaired", "method"])
             for i, j in zip(*np.where(removed | missing)):
                 writer.writerow(["missing" if missing[i, j] else "impulse", i + 1,
-                                 time[i], wavelength[j], raw[i, j], cleaned[i, j]])
+                                 time[i], wavelength[j], raw[i, j], cleaned[i, j],
+                                 REPAIR_METHODS[methods[i, j]]])
         reports.append(report)
         (out / "q1_results.json").write_text(json.dumps(reports, indent=2),
                                               encoding="utf-8")
