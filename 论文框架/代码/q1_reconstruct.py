@@ -151,6 +151,26 @@ def continuous_intensity(log_spline, time, wavelength):
     return np.expm1(np.clip(log_values, 0, np.log1p(SATURATION)))
 
 
+def surface_audit(time, wavelength, cleaned, saturated):
+    surface = log_spectrum_surface(time, wavelength, cleaned)
+    log_grid = np.log1p(cleaned)
+    midpoints = surface((time[1:] + time[:-1]) / 2,
+                        (wavelength[1:] + wavelength[:-1]) / 2)
+    corners = (log_grid[:-1, :-1], log_grid[:-1, 1:], log_grid[1:, :-1], log_grid[1:, 1:])
+    tolerance = 1e-10
+    outside = (midpoints < np.minimum.reduce(corners) - tolerance) | (
+        midpoints > np.maximum.reduce(corners) + tolerance)
+    censored = (saturated[:-1, :-1] | saturated[:-1, 1:] |
+                saturated[1:, :-1] | saturated[1:, 1:])
+    return {
+        "knot_error": float(np.max(np.abs(surface(time, wavelength) - log_grid))),
+        "midpoint_above_limit": int((midpoints > np.log1p(SATURATION) + tolerance).sum()),
+        "midpoint_count": int(midpoints.size),
+        "midpoint_envelope_violations": int(outside.sum()),
+        "censored_surface_cells": int(censored.sum()),
+    }, censored
+
+
 def validation_masks(raw, removed, rng):
     usable = np.isfinite(raw) & (raw < SATURATION) & ~removed
     usable[:4] = usable[-4:] = False
@@ -246,12 +266,7 @@ def build_all(data, out):
                                          wavelength=wavelength, return_methods=True)
         retained = ~(removed | missing)
         assert np.array_equal(cleaned[retained], raw[retained])
-        spline = log_spectrum_surface(time, wavelength, cleaned)
-        refined_t = np.linspace(time[0], time[-1], 2 * len(time) - 1)
-        refined_w = (wavelength[:-1] + wavelength[1:]) / 2
-        midpoint = spline(refined_t[1::2], refined_w)
-        knots = continuous_intensity(spline, time, wavelength)
-        knot_error = float(np.max(np.abs(np.log1p(knots) - np.log1p(cleaned))))
+        surface_summary, censored_cells = surface_audit(time, wavelength, cleaned, saturated)
         examples = gap_examples(time, wavelength, raw, cleaned, removed)
         report = {
             "heat": heat, "frames": len(time), "cells": raw.size,
@@ -259,11 +274,9 @@ def build_all(data, out):
             "wavelength": [float(wavelength[0]), float(wavelength[-1])],
             "missing": int(missing.sum()), "saturated": int(saturated.sum()),
             "max_frame_ratio": float(np.exp(np.max(np.abs(np.diff(level))))),
-            "sensitivity": sensitivity, "knot_error": knot_error,
+            "sensitivity": sensitivity, **surface_summary,
             "review_components": len(review),
             "review_pixels": sum(region[4] for region in review),
-            "midpoint_above_limit": int((midpoint > np.log1p(SATURATION) + 1e-10).sum()),
-            "midpoint_count": midpoint.size,
             "repaired_at_limit": int(((removed | missing) & (cleaned == SATURATION)).sum()),
             "repair_methods": {label: int((methods == code).sum())
                                for code, label in REPAIR_METHODS.items() if code},
@@ -273,7 +286,7 @@ def build_all(data, out):
         np.savez_compressed(
             out / f"{heat}.npz", t=time, wl=wavelength, raw=raw.astype(np.float32),
             cleaned=cleaned, removed=removed, missing=missing, saturated=saturated,
-            repair_method=methods,
+            repair_method=methods, surface_censored=censored_cells,
         )
         with (out / f"{heat}_repaired.csv").open("w", encoding="utf-8-sig",
                                                  newline="") as target:
