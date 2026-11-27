@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.ndimage import convolve1d
 
 from q1_reconstruct import SATURATION, peak_band_channels, repaired_grid
 
@@ -49,6 +50,62 @@ def repair_holdout(time, wavelength, raw, removed, held):
     return {"points": int(held.sum()), "methods": scores}
 
 
+def peak_holdout(raw, available, wavelength, rng):
+    channels = np.flatnonzero(peak_band_channels(wavelength))
+    channels = channels[(channels >= 3) & (channels < len(wavelength) - 3)]
+    values = raw[:, channels]
+    offsets = channels[:, None] + np.array([-2, -1, 1, 2])
+    shoulders = np.median(raw[:, offsets], axis=2)
+    prominent = (values >= raw[:, channels - 1]) & (values >= raw[:, channels + 1])
+    prominent &= (values > 1.1 * shoulders) & available[:, channels]
+    persists = convolve1d(prominent.astype(np.int8), np.ones(7, dtype=np.int8),
+                         axis=0, mode="constant") >= 5
+    intact = np.logical_and.reduce([available[:, channels + k] for k in range(-3, 4)])
+    candidates = np.argwhere(prominent & persists & intact)
+    held = np.zeros(raw.shape, dtype=bool)
+    peaks = []
+    for row, j in rng.permutation(candidates):
+        col = channels[j]
+        if row < 4 or row >= len(raw) - 4 or held[row - 3:row + 4, col - 6:col + 7].any():
+            continue
+        held[row, col] = True
+        peaks.append((row, col))
+    return held, np.asarray(peaks, dtype=int).reshape(-1, 2)
+
+
+def peak_measurements(wavelength, intensities):
+    peak = intensities.argmax(axis=1)
+    centers = np.take_along_axis(wavelength, peak[:, None], axis=1)[:, 0]
+    baseline = intensities[:, :1] + (intensities[:, -1:] - intensities[:, :1]) * (
+        (wavelength - wavelength[:, :1]) / (wavelength[:, -1:] - wavelength[:, :1]))
+    area = np.trapezoid(np.maximum(intensities - baseline, 0), wavelength, axis=1)
+    return intensities.max(axis=1), centers, area
+
+
+def peak_checks(time, wavelength, raw, removed, available, rng):
+    held, peaks = peak_holdout(raw, available, wavelength, rng)
+    if not len(peaks):
+        return {"points": 0, "methods": {}}
+    row, col = peaks.T
+    columns = col[:, None] + np.arange(-3, 4)
+    local_wavelength = wavelength[columns]
+    height, center, area = peak_measurements(local_wavelength, raw[row[:, None], columns])
+    methods = {}
+    for name, coordinates in (("wide", None), ("adaptive", wavelength)):
+        recovered = repaired_grid(time, raw, removed | held, neighbor_correction=True,
+                                  wavelength=coordinates)
+        pred_height, pred_center, pred_area = peak_measurements(
+            local_wavelength, recovered[row[:, None], columns])
+        nonzero_area = area > 0
+        methods[name] = {
+            "height_pct": np.percentile(relative_error(pred_height, height), [50, 90]).tolist(),
+            "position_nm": np.percentile(abs(pred_center - center), [50, 90]).tolist(),
+            "area_pct": np.percentile(relative_error(pred_area[nonzero_area], area[nonzero_area]),
+                                      [50, 90]).tolist() if nonzero_area.any() else [],
+        }
+    return {"points": len(peaks), "area_points": int(nonzero_area.sum()), "methods": methods}
+
+
 def evaluate(data, out):
     report = {}
     for path in sorted(data.glob("*.npz")):
@@ -66,6 +123,8 @@ def evaluate(data, out):
             name: repair_holdout(time, wavelength, raw, removed, held)
             for name, held in groups.items()
         }
+        report[path.stem]["peaks"] = peak_checks(
+            time, wavelength, raw, removed, available, np.random.default_rng([9617, seed]))
         print(path.stem, flush=True)
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
