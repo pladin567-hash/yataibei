@@ -13,6 +13,15 @@ from scipy.interpolate import PchipInterpolator, RectBivariateSpline
 SATURATION = 65535
 THRESHOLD = 10
 TIME_WINDOW = 5
+PEAK_BANDS = ((587, 592), (764, 771))
+REPAIR_METHODS = {0: "observed", 1: "temporal", 2: "wide_neighbors",
+                  3: "near_neighbors", 4: "endpoint"}
+
+
+def peak_band_channels(wavelength):
+    return np.logical_or.reduce([
+        (lower <= wavelength) & (wavelength <= upper) for lower, upper in PEAK_BANDS
+    ])
 
 
 def read_heat(path):
@@ -51,7 +60,7 @@ def detector_scores(normalized, window=TIME_WINDOW):
     return deviation, scale
 
 
-def isolated_points(wavelength, scores, threshold=THRESHOLD):
+def isolated_points(wavelength, scores, threshold=THRESHOLD, review=None):
     deviation, scale = scores
     candidates = deviation > np.maximum(threshold * scale, np.log(1.4))
     labels, count = ndimage.label(candidates, structure=np.ones((3, 3), bool))
@@ -59,10 +68,17 @@ def isolated_points(wavelength, scores, threshold=THRESHOLD):
     for label, (rows, columns) in enumerate(ndimage.find_objects(labels), 1):
         width = wavelength[columns.stop - 1] - wavelength[columns.start]
         is_local[label] = rows.stop - rows.start <= 2 and width <= 2.0
+        if review is not None and not is_local[label]:
+            area = (rows, columns)
+            component = labels[area] == label
+            review.append((rows.start + 1, rows.stop, wavelength[columns.start],
+                           wavelength[columns.stop - 1], int(component.sum()),
+                           float(np.max(deviation[area][component]))))
     return is_local[labels], int(candidates.sum())
 
 
-def fill_columns(time, values, targets, cubic):
+def fill_columns(time, values, targets, cubic, neighbor_correction, narrow_channels=None,
+                 methods=None):
     filled = values.copy()
     for j in np.flatnonzero(targets.any(axis=0)):
         y, selected = values[:, j], targets[:, j]
@@ -70,38 +86,89 @@ def fill_columns(time, values, targets, cubic):
         if good.sum() < 2:
             raise ValueError(f"Too few usable time anchors in channel {j + 1}")
         t, z = time[good], y[good]
-        query = np.clip(time[selected], t[0], t[-1])
+        rows = np.flatnonzero(selected)
+        query = np.clip(time[rows], t[0], t[-1])
+        interior = (time[rows] > t[0]) & (time[rows] < t[-1])
+        if methods is not None:
+            methods[rows, j] = np.where(interior, 1, 4)
         filled[selected, j] = (
             PchipInterpolator(t, z)(query) if cubic else np.interp(query, t, z)
         )
+        if neighbor_correction:
+            inside = rows[interior]
+            anchors = np.flatnonzero(good)
+            pos = np.searchsorted(anchors, inside)
+            left, right = anchors[pos - 1], anchors[pos]
+            fraction = ((time[inside] - time[left]) / (time[right] - time[left]))[:, None]
+            band = np.arange(max(0, j - 4), min(values.shape[1], j + 5))
+            band = band[band != j]
+            reference = (1 - fraction) * values[np.ix_(left, band)]
+            reference += fraction * values[np.ix_(right, band)]
+            residual = values[np.ix_(inside, band)] - reference
+            supported = np.isfinite(residual).sum(axis=1) >= 3
+            if supported.any():
+                adjustment = np.nanmedian(residual[supported], axis=1)
+                if methods is not None:
+                    methods[inside[supported], j] = 2
+                if narrow_channels is not None and narrow_channels[j]:
+                    nearby = residual[supported][:, np.abs(band - j) <= 2]
+                    enough = np.isfinite(nearby).sum(axis=1) >= 3
+                    adjustment[enough] = np.nanmedian(nearby[enough], axis=1)
+                    if methods is not None:
+                        methods[inside[supported][enough], j] = 3
+                filled[inside[supported], j] += adjustment
     return filled
 
 
-def repaired_grid(time, intensity, targets, cubic=False, common_level=True):
+def repaired_grid(time, intensity, targets, cubic=False, common_level=True,
+                  neighbor_correction=False, wavelength=None, *, return_methods=False):
     observed = np.where(targets, np.nan, intensity)
     if common_level:
         level, normalized = remove_common_level(observed)
     else:
         level = np.zeros(len(time))
         normalized = np.log1p(np.where(observed < SATURATION, observed, np.nan))
-    repaired = fill_columns(time, normalized, targets, cubic)
+    narrow = peak_band_channels(wavelength) if wavelength is not None else None
+    methods = np.zeros(intensity.shape, dtype=np.uint8) if return_methods else None
+    repaired = fill_columns(time, normalized, targets, cubic, neighbor_correction,
+                            narrow, methods)
     output = intensity.copy()
     rows, columns = np.where(targets)
     output[rows, columns] = np.clip(
         np.expm1(repaired[rows, columns] + level[rows]), 0, SATURATION
     )
-    return output
+    return (output, methods) if return_methods else output
 
 
-def log_spectrum_spline(time, wavelength, repaired):
+def log_spectrum_surface(time, wavelength, repaired):
     return RectBivariateSpline(
-        time, wavelength, np.log1p(repaired), kx=3, ky=3, s=0
+        time, wavelength, np.log1p(repaired), kx=1, ky=1, s=0
     )
 
 
 def continuous_intensity(log_spline, time, wavelength):
     log_values = log_spline(time, wavelength)
     return np.expm1(np.clip(log_values, 0, np.log1p(SATURATION)))
+
+
+def surface_audit(time, wavelength, cleaned, saturated):
+    surface = log_spectrum_surface(time, wavelength, cleaned)
+    log_grid = np.log1p(cleaned)
+    midpoints = surface((time[1:] + time[:-1]) / 2,
+                        (wavelength[1:] + wavelength[:-1]) / 2)
+    corners = (log_grid[:-1, :-1], log_grid[:-1, 1:], log_grid[1:, :-1], log_grid[1:, 1:])
+    tolerance = 1e-10
+    outside = (midpoints < np.minimum.reduce(corners) - tolerance) | (
+        midpoints > np.maximum.reduce(corners) + tolerance)
+    censored = (saturated[:-1, :-1] | saturated[:-1, 1:] |
+                saturated[1:, :-1] | saturated[1:, 1:])
+    return {
+        "knot_error": float(np.max(np.abs(surface(time, wavelength) - log_grid))),
+        "midpoint_above_limit": int((midpoints > np.log1p(SATURATION) + tolerance).sum()),
+        "midpoint_count": int(midpoints.size),
+        "midpoint_envelope_violations": int(outside.sum()),
+        "censored_surface_cells": int(censored.sum()),
+    }, censored
 
 
 def validation_masks(raw, removed, rng):
@@ -128,13 +195,17 @@ def validate(time, wavelength, raw, removed, rng):
     for label, held in validation_masks(raw, removed, rng).items():
         targets = existing_gaps | held
         methods = {}
-        for name, cubic, common_level in (
-            ("log_linear", False, False),
-            ("log_pchip", True, False),
-            ("common_linear", False, True),
-            ("common_pchip", True, True),
+        for name, cubic, common_level, neighbor_correction in (
+            ("log_linear", False, False, False),
+            ("log_pchip", True, False, False),
+            ("common_linear", False, True, False),
+            ("common_pchip", True, True, False),
+            ("common_linear_neighbor", False, True, True),
+            ("band_adaptive", False, True, True),
         ):
-            rebuilt = repaired_grid(time, raw, targets, cubic, common_level)
+            bands = wavelength if name == "band_adaptive" else None
+            rebuilt = repaired_grid(time, raw, targets, cubic, common_level,
+                                    neighbor_correction, bands)
             error = 100 * np.abs(rebuilt[held] - raw[held]) / raw[held]
             methods[name] = np.round(np.percentile(error, [50, 90]), 4).tolist()
         result[label] = {"points": int(held.sum()), "methods": methods}
@@ -182,22 +253,20 @@ def build_all(data, out):
         level, normalized = remove_common_level(raw)
         scores = detector_scores(normalized)
         sensitivity = {}
+        review = []
         for k in (8, 10, 12):
-            points, candidates = isolated_points(wavelength, scores, k)
+            points, candidates = isolated_points(wavelength, scores, k,
+                                                  review if k == THRESHOLD else None)
             sensitivity[str(k)] = [candidates, int(points.sum())]
             if k == THRESHOLD:
                 removed = points
         missing = ~np.isfinite(raw)
         saturated = raw >= SATURATION
-        cleaned = repaired_grid(time, raw, removed | missing)
+        cleaned, methods = repaired_grid(time, raw, removed | missing, neighbor_correction=True,
+                                         wavelength=wavelength, return_methods=True)
         retained = ~(removed | missing)
         assert np.array_equal(cleaned[retained], raw[retained])
-        spline = log_spectrum_spline(time, wavelength, cleaned)
-        refined_t = np.linspace(time[0], time[-1], 2 * len(time) - 1)
-        refined_w = (wavelength[:-1] + wavelength[1:]) / 2
-        midpoint = spline(refined_t[1::2], refined_w)
-        knots = continuous_intensity(spline, time, wavelength)
-        knot_error = float(np.max(np.abs(np.log1p(knots) - np.log1p(cleaned))))
+        surface_summary, censored_cells = surface_audit(time, wavelength, cleaned, saturated)
         examples = gap_examples(time, wavelength, raw, cleaned, removed)
         report = {
             "heat": heat, "frames": len(time), "cells": raw.size,
@@ -205,25 +274,35 @@ def build_all(data, out):
             "wavelength": [float(wavelength[0]), float(wavelength[-1])],
             "missing": int(missing.sum()), "saturated": int(saturated.sum()),
             "max_frame_ratio": float(np.exp(np.max(np.abs(np.diff(level))))),
-            "sensitivity": sensitivity, "knot_error": knot_error,
-            "midpoint_above_limit": int((midpoint > np.log1p(SATURATION)).sum()),
-            "midpoint_count": midpoint.size,
+            "sensitivity": sensitivity, **surface_summary,
+            "review_components": len(review),
+            "review_pixels": sum(region[4] for region in review),
             "repaired_at_limit": int(((removed | missing) & (cleaned == SATURATION)).sum()),
+            "repair_methods": {label: int((methods == code).sum())
+                               for code, label in REPAIR_METHODS.items() if code},
             "examples": examples,
             "validation": validate(time, wavelength, raw, removed, rng),
         }
         np.savez_compressed(
             out / f"{heat}.npz", t=time, wl=wavelength, raw=raw.astype(np.float32),
             cleaned=cleaned, removed=removed, missing=missing, saturated=saturated,
+            repair_method=methods, surface_censored=censored_cells,
         )
         with (out / f"{heat}_repaired.csv").open("w", encoding="utf-8-sig",
                                                  newline="") as target:
             writer = csv.writer(target)
             writer.writerow(["reason", "frame", "time_s", "wavelength_nm",
-                             "raw", "repaired"])
+                             "raw", "repaired", "method"])
             for i, j in zip(*np.where(removed | missing)):
                 writer.writerow(["missing" if missing[i, j] else "impulse", i + 1,
-                                 time[i], wavelength[j], raw[i, j], cleaned[i, j]])
+                                 time[i], wavelength[j], raw[i, j], cleaned[i, j],
+                                 REPAIR_METHODS[methods[i, j]]])
+        with (out / f"{heat}_review.csv").open("w", encoding="utf-8-sig",
+                                                newline="") as target:
+            writer = csv.writer(target)
+            writer.writerow(["first_frame", "last_frame", "start_nm", "end_nm",
+                             "candidate_pixels", "max_log_residual"])
+            writer.writerows(review)
         reports.append(report)
         (out / "q1_results.json").write_text(json.dumps(reports, indent=2),
                                               encoding="utf-8")
