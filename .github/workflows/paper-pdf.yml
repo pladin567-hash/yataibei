@@ -1,0 +1,33 @@
+name: 论文 PDF
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '论文框架/**'
+      - '.github/workflows/paper-pdf.yml'
+  push:
+    branches: [main]
+    paths:
+      - '论文框架/**'
+      - '.github/workflows/paper-pdf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paper:
+    name: 核对并上传论文 PDF
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          sparse-checkout: 论文框架
+          persist-credentials: false
+      - run: python3 -X utf8 论文框架/build_pdf.py --check
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: apmcm-b-paper-pdf
+          path: 论文框架/B题论文.pdf
+          if-no-files-found: error

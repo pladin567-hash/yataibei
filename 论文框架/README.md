@@ -2,12 +2,14 @@
 
 主文件为 [main.tex](main.tex)。首页的参赛编号、标题、摘要和关键词分别由文件开头的四个命令填写。正文使用 A4、12 磅，中文正文优先宋体、标题使用黑体，拉丁字母优先 Times New Roman。没有这些字体的系统使用 LaTeX 配套字体。编号和正文页码在页眉统一显示。
 
-在本目录连续运行两次 XeLaTeX，确认 PDF 书签、页码及附录导航完整。
+最新编译稿固定为 [B题论文.pdf](B题论文.pdf)。改动论文源稿、插图或附录代码后，在本目录执行下面的构建命令。它会运行两遍 XeLaTeX，并更新 PDF 和构建记录 `pdf-build.json`。提交时将两者和源稿放进同一个 PR。
 
 ```bash
-xelatex -halt-on-error main.tex
-xelatex -halt-on-error main.tex
+python -X utf8 build_pdf.py
+python -X utf8 build_pdf.py --check
 ```
+
+GitHub Actions 核对提交中的 PDF 与源稿。核对通过后，会把对应的 PDF 上传为 `apmcm-b-paper-pdf`。
 
 B 题正式题面有三问。问题分析保留了队内要求的第四问备用位。第一问的模型、十炉曲面和验证在 [q1.tex](q1.tex)，由主文件加载。第一问采用五类候选并集、按缺口类型补值和对数域双线性重建。补值方法用五炉选型，再用另五炉的 12,640 个原始留点检验。第二、三问留给后续合稿。图 1 根据本届 B 题的设备及信号关系重绘。[B 题英文原题](../赛题相关/原题/2026_B题_英文原题.pdf)
 
