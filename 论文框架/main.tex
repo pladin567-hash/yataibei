@@ -40,7 +40,8 @@
 \newcommand{\TeamNumber}{}
 \newcommand{\PaperTitle}{}
 \newcommand{\PaperAbstract}{%
-针对问题一，本文利用十炉火焰光谱建立异常识别、缺口补值和连续重建流程。先在对数域扣除帧级共同亮度，以五类稳健判据的并集遮蔽候选点，并标记饱和读数。再按缺口类型采用邻谱岭回归、同炉相似帧或八个谱形基底，补齐原生时波网格后用对数域双线性插值重建十炉曲面。十炉共筛出 185\,779 个候选点。五炉用于选型，另五炉的 12\,640 个实测留点用于独立检验，补值平均绝对百分比误差为 1.99\%，中位数为 1.07\%。粗网格留点中，双线性插值将目标谱带误差的第 90 百分位数从 71.77\% 降至 70.74\%。%
+针对问题一，本文利用十炉火焰光谱建立异常识别、缺口补值和连续重建流程。先在对数域扣除帧级共同亮度，以五类稳健判据的并集遮蔽候选点，并标记饱和读数。再按缺口类型采用邻谱岭回归、同炉相似帧或八个谱形基底，补齐原生时波网格后用对数域双线性插值重建十炉曲面。十炉共筛出 185\,779 个候选点。五炉用于选型，另五炉的 12\,640 个实测留点用于独立检验，补值平均绝对百分比误差为 1.99\%，中位数为 1.07\%。粗网格留点中，双线性插值将目标谱带误差的第 90 百分位数从 71.77\% 降至 70.74\%。窄谱带内，前后帧支持的孤立峰顶采用邻谱校正，峰顶留点中有 99.35\% 的相对误差不超过 10\%。\par
+针对问题二，从累计吹氧的更新事件重建氧量与流量，分别重建 CO$_2$ 和 CO 的瞬时与累计信号。按标称时轴及附件 5 的替代时轴报告耗氧、排放和开吹等效时差，并说明两种烟气计量口径。%
 }
 \newcommand{\PaperKeywords}{}
 
@@ -64,7 +65,7 @@
   \end{minipage}\par\smallskip
 }
 \lstdefinestyle{appendixcode}{
-  basicstyle=\small\ttfamily,
+  basicstyle=\small\ttfamily,lineskip=-.9pt,aboveskip=4pt,belowskip=4pt,
   keywordstyle=\color{CodeKeyword},
   numbers=left,numberstyle=\scriptsize\color{PlaceholderText},numbersep=7pt,
   stepnumber=1,frame=single,rulecolor=\color{FrameEdge},
@@ -106,79 +107,59 @@
 
 两套设备均每 0.5 秒采样一次。烟气到达分析仪前需经过输运与采样，因此读数滞后于炉口观测。赛题提供十炉全流程记录，要求重建火焰光谱与工艺信号、辨识烟气时延，并利用炉口光谱预测后续烟气读数。
 
-\inlinefigure{.91\linewidth}{converter-observation.png}{转炉双模态采集}
+\inlinefigure{.91\linewidth}{converter-observation.pdf}{转炉双模态采集装置示意（据赛题图 1 重绘）}
 
 \subsection{问题重述}
 
-\textbf{问题一。} 处理附件 1 至 10 中按时间、波长排列的光谱异常数据，重建各炉的连续火焰光谱，并绘制十炉的三维光谱曲面。
+\textbf{问题一：} 处理附件 1 至 10 中按时间、波长排列的光谱异常数据，重建各炉的连续火焰光谱，并绘制十炉的三维光谱曲面。
 
-\textbf{问题二。} 清洗并重建累计吹氧与烟气信号，绘制氧枪流量、累计吹氧量、CO$_2$ 和 CO 的瞬时体积流量及累计排放量共六类曲线。研究累计吹氧量与烟气指标的关系，估计不同氧枪流量下的烟气时延，并检验流量增大时延迟缩短的关系。
+\textbf{问题二：} 清洗并重建累计吹氧与烟气信号，绘制氧枪流量、累计吹氧量、CO$_2$ 和 CO 的瞬时体积流量及累计排放量共六类曲线。研究累计吹氧量与烟气指标的关系，估计不同氧枪流量下的烟气时延，并检验流量增大时延迟缩短的关系。
 
-\textbf{问题三。} 结合前两问的重建与时延结果，分析火焰光谱和烟气的时间互补关系。用实时炉口光谱预测烟气，组合不同炉次训练所得模型，并使用全部十炉验证。
+\textbf{问题三：} 结合前两问的重建与时延结果，分析火焰光谱和烟气的时间互补关系。用实时炉口光谱预测烟气，组合不同炉次训练所得模型，并使用全部十炉验证。
 
-\newpage
 \section{问题分析}
-\inlinefigure{.93\linewidth}{problem-workflow.png}{B 题总体流程}
 
-\subsection{问题一}
-在对数域扣除帧级共同亮度，再以时间中位数、邻波长残差、时间二阶差分、邻谱共变残差和局部拟合残差筛选候选。五类候选取并集，饱和读数单列，二维中位数与短连通簇提供复核依据。
+\begingroup\zihao{-4}\rmfamily\setlength{\baselineskip}{16.5pt}
+针对问题一，先扣除整帧亮度，再沿时间和波长找出可疑点。按缺口用实测盲测选补法，补齐后重建连续光谱。
 
-按缺口分别用邻谱岭回归、同炉相似帧和谱形基底补值，以独立盲测和钠钾窄峰复核结果。随后在原生网格上用对数域双线性插值重建曲面，以粗网格留点检验插值误差。
+针对问题二，累计氧量本来就会阶梯式更新，烟气的短尖刺则要看它是否很快回落。先区分计量更新和可疑跳变，再重建六条过程曲线，比较不同吹氧阶段的烟气变化和响应时差。
 
-\subsection{问题二}
-\todo{待补充。}
+针对问题三，炉口火焰先被观测到，烟气随后才到达采样点。拟用前两问的连续光谱和等效时差对齐信号，从当时已经取得的光谱预测后续烟气，再按炉次核验。
+\par\endgroup
 
-\subsection{问题三}
-\todo{待补充。}
-
-\subsection{问题四（预留）}
-\todo{备用位置。}
+\inlinefigure{.99\linewidth}{problem-workflow.pdf}{our work\label{fig:b-workflow}}
 
 \section{模型假设}
-\textbf{假设一。} 炉次与采样顺序可用于对齐，采样间隔为 0.5 秒，波长以各工作簿表头为准。光谱仪达到 65\,535 时只记录量程上限，该点记为右删失。
+\begingroup\setlength{\baselineskip}{16.2pt}
+\textbf{假设一：} 炉次与采样顺序可用于对齐，采样间隔为 0.5 秒，波长以各工作簿表头为准。光谱仪达到 65\,535 时只记录量程上限，该点记为右删失。
 
-\textbf{假设二。} 扣除帧级亮度后，同炉谱形在局部波长上连续，可用相似帧和低维谱形估计缺口。相邻原生节点之间用分片双线性近似。Wien 比值检验假定仪器的波长响应在同炉比较时固定。
+\textbf{假设二：} 扣除帧级亮度后，同炉谱形在局部波长上连续，可用相似帧和低维谱形估计缺口。相邻原生节点之间用分片双线性近似。Wien 比值检验假定仪器的波长响应在同炉比较时固定。
 
-\textbf{假设三。} 累计吹氧量在正常记录区间内不减。烟气列按题面物理量解释为瞬时体积流量，与累计排放量分开计算。
+\textbf{假设三：} 累计吹氧量在正常记录区间内不减。烟气列按题面物理量解释为瞬时体积流量，与累计排放量分开计算。
 
-\textbf{假设四。} 分析炉口和烟气之间的时序关系时，区分采样时标、设备输运和可能的工艺影响。实时预测仅使用预测发布前可获得的信息，按炉次划分验证数据。
+\textbf{假设四：} 分析炉口和烟气之间的时序关系时，区分采样时标、设备输运和可能的工艺影响。实时预测仅使用预测发布前可获得的信息，按炉次划分验证数据。
+
+\par\endgroup
 
 \newpage
 \section{符号说明}
-\begingroup\small
-\noindent\begin{tabularx}{\textwidth}
-  {@{}p{.045\textwidth}>{\centering\arraybackslash}p{.21\textwidth}p{.045\textwidth}>{\raggedright\arraybackslash}Xp{.045\textwidth}@{}}
-\toprule
-& \bfseries 符号 & & \bfseries 说明 & \\
-\midrule
-& $h$ & & 炉次编号。 & \\\midrule
-& $i,\ j$ & & 时间采样点与波长通道的下标。 & \\\midrule
-& $t_i,\ \lambda_j$ & & 采样时刻（s）与波长（nm）。 & \\\midrule
-& $\Delta t$ & & 相邻时刻的采样间隔，题面给定 0.5 s。 & \\\midrule
-& $I_{hij}$ & & 炉次 $h$ 的原始光谱读数，沿用题面强度标度。 & \\\midrule
-& $I_{\max}$ & & 光谱读数上限 65\,535。 & \\\midrule
-& $Y_{ij},\ a(t),\ Z_{ij}$ & & 对数读数、帧级共同亮度与去共同亮度的谱形。 & \\\midrule
-& $r_{ij},\ m_j,\ s_j$ & & 局部残差、通道残差中位数与稳健尺度。 & \\\midrule
-& $\kappa$ & & 时间中位数判据的稳健尺度倍数。 & \\\midrule
-& $\mathcal M^{(m)},\ \mathcal M$ & & 第 $m$ 类候选集合及五类候选并集。 & \\\midrule
-& $\mathcal S,\ \mathcal O$ & & 饱和格点与可用实测格点集合。 & \\\midrule
-& $\mathcal N_j,\ \mathcal K_9$ & & 目标波长两侧的锚点集合与选出的九个同炉参考帧。 & \\\midrule
-& $\delta_s,\ d_s$ & & 参考帧的谱形对齐量及其与目标帧的距离。 & \\\midrule
-& $b,\ \boldsymbol\beta,\ \rho$ & & 邻谱岭回归的截距、系数向量与惩罚系数。 & \\\midrule
-& $\widehat I_{ij},\ \widetilde I_{ij}$ & & 目标格点的补值估计与补齐后网格上的读数。 & \\\midrule
-& $u,\ v,\ F(t,\lambda)$ & & 插值单元内归一化坐标与读数标度上的连续光谱。基函数为 $b_0,b_1$。 & \\\midrule
-& $e_k,\ e_A$ & & 盲测点的绝对百分比误差与谱峰净面积误差。$A$、$\widehat A$ 为补值前后净面积。 & \\\midrule
-& $q(t),\ v(t)$ & & 四变量拟合使用的累计吹氧量与最近六帧的单侧斜率。 & \\\midrule
-& $g_i,\ h_j,\ Q_2,\ G(\boldsymbol x)$ & & 固定时间切片、固定波长切片、时波全局二次式与四变量拟合式。 & \\\midrule
-& $A_t,\ T,\ h,\ c,\ k_{\rm B}$ & & Wien 比值式中的增益项、温度、普朗克常数、光速与玻尔兹曼常数。 & \\\midrule
-& $O_h(t),\ q_h(t)$ & & 累计吹氧量（m$^3$）与氧枪流量（m$^3$/s）。 & \\\midrule
-& $g$ & & 烟气组分，取 CO$_2$ 或 CO。 & \\\midrule
-& $G_{hg}(t),\ V_{hg}(t)$ & & 气体 $g$ 的瞬时体积流量（m$^3$/s）与累计量（m$^3$）。 & \\\midrule
-& $\tau_g$ & & 气体 $g$ 的有效时延，单位 s。 & \\\midrule
-& $\widehat G_{hg}(t+\ell)$ & & 在 $t$ 时刻发布的气体 $g$ 提前 $\ell$ 秒预测值。 & \\
-\bottomrule
-\end{tabularx}\par
-\endgroup
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{.86\linewidth}{@{}>{\centering\arraybackslash}p{.31\linewidth}>{\centering\arraybackslash}X@{}}
+\toprule[1.05pt]
+\bfseries 符号 & \bfseries 说明 \\
+\midrule[1.05pt]
+$t,\ \lambda$ & 时间（s）、波长（nm） \\
+$I_{ij},\ \widehat I_{ij}$ & 第 \(i\) 帧第 \(j\) 道的实测与补值 \\
+$Y$ & 对数光强 \\
+$I(t,\lambda)$ & 连续光谱曲面 \\
+$V(t),\ F(t)$ & 累计吹氧量（m$^3$）、氧枪流量（m$^3$/s） \\
+$g_c(t),\ E_c(t)$ & 气体 \(c\) 的瞬时流量、累计排放量 \\
+$\tau_c$ & 气体 \(c\) 的开吹等效时差（s） \\
+\bottomrule[1.05pt]
+\end{tabularx}
+\end{center}
 
 \newpage
 \section{模型的建立与求解}
@@ -193,9 +174,8 @@
 \input{q1.tex}
 \endgroup
 
-\newpage
 \subsection{问题二的模型建立与求解}
-\todo{待补充。}
+\input{q2.tex}
 
 \subsection{问题三的模型建立与求解}
 \todo{待补充。}
@@ -245,23 +225,27 @@ $\kappa$ & 并集候选点 & 被标记的持续峰代理 \\
 \subsection{问题一的模型评价}
 五类判据的并集将候选筛查与补值分开，27\,616\,099 个未遮蔽且未饱和的实测格点保持原值。按缺口分配补法在独立盲测中降低了误差。对数域双线性曲面通过已确定的网格节点，任一单元内的估计位于四角光强范围内。
 
-短时平滑峰容易触发筛查。7\,200 个模拟短峰控制点中有 5\,071 个被标记，现场的 819 个原值复核候选仍需独立证据确认。波长端部和超出已验证尺度的缺口也受锚点数量限制。粗网格留点误差可衡量重建的稳定性，0.5 秒采样间隔内的快速变化仍需更密的观测。
+短时平滑峰容易触发筛查。7\,200 个模拟短峰控制点中有 5\,071 个被标记，孤立峰顶用邻谱校正前需由前后帧实测支持。整带遮蔽时，补值仍有较大的净峰面积误差。波长端部和超出已验证尺度的缺口也受锚点数量限制。粗网格留点误差可衡量重建的稳定性，0.5 秒采样间隔内的快速变化仍需更密的观测。
 
 \subsection{改进与推广}
 有独立的曝光、标定和温度记录时，可联合核对帧级突跳、谱峰和宽带背景。跨炉查询可在共同波长区间 340.535 至 1023.303 nm 进行，并随读数保留饱和、遮蔽和补值标记。将光谱曲面用于第三问的实时预测时，应限制输入为当时已到达的观测，重新验证单侧筛查和补值的误差。
 
 \renewcommand{\refname}{参考文献}
+\begingroup\small
 \begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
 \bibitem{fritsch}
 Fritsch F N, Butland J. A method for constructing local monotone piecewise cubic interpolants.
 \textit{SIAM Journal on Scientific and Statistical Computing}, 1984, 5(2), 300--304.
 \href{https://doi.org/10.1137/0905021}{doi:10.1137/0905021}.
+\bibitem{official} 亚太杯数学建模竞赛组委会. B 题英文题面与附件 1--10（附件 1 采用更正版）.
+\bibitem{an} An J, et al. A physics-aware and interpretable framework for predicting cumulative decarburization in basic oxygen furnace (BOF) steelmaking. \textit{Applied Sciences}, 2026, 16(6), 3059. \href{https://doi.org/10.3390/app16063059}{doi:10.3390/app16063059}.
 \bibitem{scipy-spline}
 SciPy. \textit{RectBivariateSpline}.
 \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.RectBivariateSpline.html}{SciPy API Reference}.
 \end{thebibliography}
+\endgroup
 
-\clearpage
 \section*{附录\quad 代码}
 \phantomsection
 \addcontentsline{toc}{section}{附录　代码}

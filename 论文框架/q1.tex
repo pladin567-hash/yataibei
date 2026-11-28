@@ -1,120 +1,81 @@
-\providecommand{\BOneStep}[1]{\text{\IfFontExistsTF{Segoe UI Symbol}{\fontspec{Segoe UI Symbol}}{\fontspec{DejaVu Sans}}#1}}
-
 \subsubsection{原始光谱与数据表示}
 
-附件 1 至 10 共记录十炉、13\,589 帧、27\,816\,683 个光强格点。相邻帧间隔为 \(0.5\) 秒，每帧 2\,047 个波长，波长坐标取各工作簿实际表头。原始光谱无缺测，14\,805 个满量程读数单独记为饱和。以下省略炉次下标。
+第一问要求从离散读数还原连续光谱。展开附件 1 至 10 可见，十炉均每隔 \(0.5\) 秒采一帧，每帧有 \(2\,047\) 个波长。按表头给出的波长标出原始散点，先观察光强随时间和波长怎样变化。
 
-\inlinefigure{.96\linewidth}{q1-draft-01-raw.png}{原始光谱散点\label{fig:b1-draft-raw}}
+\inlinefigure{.96\linewidth}{q1-draft-01-raw.png}{6C02059 炉原始光谱散点\label{fig:b1-draft-raw}}
 
-图 \ref{fig:b1-draft-raw} 的 B1 与 B2 分别放大全域图中框选的波长过渡带和窄窗口。波长决定点色，光强采用对数刻度。将每帧光谱拆成共同亮度和局部谱形。
+图 \ref{fig:b1-draft-raw} 左侧为整炉，右侧放大两个局部。十炉共有 \(13\,589\) 帧、\(27\,816\,683\) 个格点，原始记录完整，其中 \(14\,805\) 点达到仪器量程上限。由于不同帧的整体亮度差异较大，先将光强 \(I\) 换到对数尺度：
 \begin{equation}
-\left\{
-\begin{aligned}
-Y &= \log(1+I), &&\BOneStep{①}\\[2pt]
-a(t) &= \operatorname{median}_{\lambda\,\text{可用}}Y(t,\lambda),
-   &&\BOneStep{②}\\[2pt]
-Z &= Y-a(t). &&\BOneStep{③}
-\end{aligned}
-\right.
+Y=\log(1+I).
 \end{equation}
-掩码确定后重算 \(a(t)\)。饱和点保留原始记录和删失标志，退出正常锚点集合。
+计算谱形时，从这一帧的对数光强中扣掉本帧有效读数的中位数。标出候选点后，用剩余读数重算中位数。达到量程上限的读数单独标记。
 
 \subsubsection{异常候选识别与严格遮蔽}
 
-记 \(Z_{ij}=Z(t_i,\lambda_j)\)。沿同一波长用五帧时间中位数作基准 \(r_{ij}=Z_{ij}-\operatorname{median}_{|k-i|\leq2}Z_{kj}\)。令 \(m_j=\operatorname{median}_i r_{ij}\)，\(s_j=1.4826\operatorname{median}_i|r_{ij}-m_j|\)。时间中位数判据为
+沿同一波长看，正常读数通常接近前后帧。用本帧及其前后各两帧的谱形中位数作参照，记本帧偏差为 \(r\)。在同一波长上，再以这些偏差的中位数 \(m\) 和中位绝对偏差的 \(1.4826\) 倍 \(s\) 衡量正常波动。时间判据为
 \[
-|r_{ij}-m_j|>\max\{10s_j,\log(1.4)\}.
+|r-m|>\max\{10s,\log(1.4)\}.
 \]
 
-另计算同帧邻波长残差、时间二阶差分残差、扣除邻谱共同变化后的残差及局部二次拟合残差。拟合残差用目标两侧的实测估计，目标格、紧邻两道与前四类候选均退出该局部拟合。各判据沿用预设阈值。
-\begin{equation}
-\begin{aligned}
-\mathcal M &= \bigcup_{m=1}^{5}\mathcal M^{(m)},\\
-\mathcal O &= \bigl(\mathcal M\cup\mathcal S\bigr)^{\mathsf c},
-\end{aligned}
-\end{equation}
-其中 \(\mathcal S\) 为饱和集合。二维 \(7\) 帧乘 \(5\) 通道中位数与短连通簇判据提供旁证。五类判据的并集含 185\,779 个候选点，统一遮蔽，不参与参考筛选和模型拟合。其余 27\,616\,099 个未饱和格点保持实测原值。
+只看前后帧，容易把连续谱峰或整帧急暗当成坏点。因此再从同帧相邻波长、时间二阶差分、邻谱共同变化和局部二次拟合四个角度检查。做局部拟合时，暂时拿掉待查点、紧邻两道和前四类判据已标出的点，避免这些读数牵动拟合结果。
 
-\inlinefigure{.96\linewidth}{q1-draft-02-masked.png}{异常候选标记\label{fig:b1-draft-mask}}
+五类判据共标出 \(185\,779\) 个候选点，先与饱和点一并排除在拟合输入之外。二维 \(7\) 帧乘 \(5\) 通道中位数及短连通簇另作复核。其余 \(27\,616\,099\) 个格点保留实测原值。
 
-图 \ref{fig:b1-draft-mask} 以红色显示相同两个窗口内的候选点。6C02107 炉在 463.5 秒急暗，767.726 nm 原读数为 1\,162，同帧两侧实测估计为 1\,176.10。
+\inlinefigure{.96\linewidth}{q1-draft-02-masked.png}{6C02059 炉光谱异常候选点\label{fig:b1-draft-mask}}
 
-\subsubsection{格点补值与原值复核}
+图 \ref{fig:b1-draft-mask} 中红色空心圆为异常候选。6C02107 炉在 463.5 秒急暗，767.726 nm 原读数为 1\,162，同帧两侧实测估计为 1\,176.10。
 
-以\textbf{同炉相似帧}处理宽缺口与目标谱带。取待补点左右各最多六个有效波长，得到锚点集合 \(\mathcal N_j\)。每侧至少三个且距目标不超过 12 nm。参考帧必须在全部锚点及目标波长有可用实测，候选库至少含 70 帧。
-
-用两侧锚点把参考帧 \(s\) 的谱形对齐到目标帧 \(i\)。
-\[
-\delta_s=\frac{1}{|\mathcal N_j|}\sum_{\ell\in\mathcal N_j}(Z_{i\ell}-Z_{s\ell}).
-\]
-按锚点起伏的相似程度排序，略惩罚过大的亮度修正。
-\[
-d_s^2=\frac{1}{|\mathcal N_j|}\sum_{\ell\in\mathcal N_j}
- (Z_{i\ell}-Z_{s\ell}-\delta_s)^2+0.04\delta_s^2.
-\]
-取最相似的九帧 \(\mathcal K_9\)，用其对齐后的目标波长强度给出估计。
-\begin{equation}
-\widehat I_{ij}=\exp\!\left(a_i+\operatorname{median}_{s\in\mathcal K_9}
-   (Z_{sj}+\delta_s)\right)-1 .
-\end{equation}
-
-\textbf{邻谱岭回归}用于普通单点、时间端部和 \(4\) 帧乘 \(7\) 通道试验所代表的缺口。令 \(\boldsymbol z_s\) 为参考帧两侧锚点的谱形值向量，用同炉参考帧估计截距 \(b\) 和回归系数 \(\boldsymbol\beta\)。
-\[
-\min_{b,\boldsymbol\beta}\sum_{s}
- (Z_{sj}-b-\boldsymbol\beta^{\mathsf T}\boldsymbol z_s)^2
-  +\rho\|\boldsymbol\beta\|_2^2 .
-\]
-将目标帧的锚点向量 \(\boldsymbol z_i\) 代入，再恢复该帧的共同亮度。
-\begin{equation}
-\widehat I_{ij}=\exp\!\left(a_i+\widehat b+\widehat{\boldsymbol\beta}^{\mathsf T}\boldsymbol z_i\right)-1 .
-\end{equation}
-目标谱带单点、\(2\) 帧乘 \(5\) 通道或 \(4\) 帧乘 \(17\) 通道的试验对应相似帧。波长两端用八个同炉谱形基底。两侧观测或参考帧不足时回退至时间线性与邻谱修正，并在结果表中保留支撑标志。
-
-以下是插入值与原数据值的比较。
-
-\inlinefigure{\linewidth}{q1-draft-03-repaired.png}{6C02059 炉候选点补值前后对照\label{fig:b1-draft-fill}}
-
-\subsubsection{补值验证}
+\subsubsection{候选补值模型}
 \label{sec:q1-validation}
 
-\textbf{验证设计：}\par\nopagebreak
-第一问共做八项核验，具体如下：\par\nopagebreak\smallskip
+普通单点两侧往往还有实测，成块缺口和波长端部能借用的信息更少，因而先比较八种补法：时间线性、时间 PCHIP、同帧波长 PCHIP、单侧波长线性、最小曲率、同炉相似帧、邻谱岭回归和八个谱形基底。各法用同一批实测留点计算相对误差，再结合筛查与重建结果决定缺口怎样补。
+
+八项核验方法如下：
+
+\par\medskip\noindent\hspace*{\parindent}
 \begingroup
-\edef\BOneGridInset{\the\parindent}
 \small
-\renewcommand{\arraystretch}{1.40}
-\noindent\hspace*{\BOneGridInset}%
-\begin{tabularx}{\dimexpr\linewidth-\BOneGridInset-\BOneGridInset\relax}{@{}>{\raggedright\arraybackslash}X@{\hspace{1em}}>{\raggedright\arraybackslash}X@{}}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\dimexpr\linewidth-2\parindent\relax}{@{}>{\raggedright\arraybackslash}X@{\hspace{1em}}>{\raggedright\arraybackslash}X@{}}
 \toprule
-独立实测盲测 & 钠钾候选谱带的峰形复核 \\
+分缺口的独立实测盲测 & 钠钾候选谱带的窄峰留点 \\
 人工坏点注入后的检出与恢复试验 & 去掉形态判据后的峰高对照 \\
 整帧急暗与短时平滑峰的保留试验 & 未遮蔽格点的原值与输出量程核对 \\
 粗网格之间的实测留点验证 & 连续谱的 Wien 比值一致性检验 \\
 \bottomrule
 \end{tabularx}\par
-\endgroup\medskip
+\endgroup\par\medskip
 
-以下仅详述独立盲测的建立与钠钾候选谱带的峰形复核。\par\smallskip
+\textbf{独立实测盲测}先用五炉选法，再用另五炉的同批留点检验各法的误差：\par\nopagebreak[4]
+\smallskip\noindent
+\begin{minipage}{\linewidth}\centering
+\includegraphics[width=.99\linewidth]{q1-blind-test-results.pdf}
+\captionof*{figure}{三类缺口实测盲测}
+\end{minipage}\par
 
-\textbf{建立独立盲测：}\par\nopagebreak
-用五炉确定补法，另五炉从通过筛查的未饱和实测中留出 \(12\,640\) 个点。七类缺口包括普通单点、谱带单点、\(2\times5\)、\(4\times7\)、\(4\times17\)（帧数 \(\times\) 通道数）、波长两端和时间首尾。各补法共用遮蔽输入，以实测 \(I_k\) 和补值 \(\widehat I_k\) 计算误差。
-\begin{equation}
-e_k=100\%\,\frac{\lvert\widehat I_k-I_k\rvert}{I_k}.
-\end{equation}
+八个基底是从同炉实测提取的典型谱形。宽缺口邻道不足时，用本帧可见波段拟合基底权重，再补齐缺口。宽 \(65\)--\(160\) 通道组的盲测相对误差中位数为 \(2.25\%\)。
 
-\textbf{钠钾候选谱带的峰形复核：}\par\nopagebreak
-在钠 I、钾 I 的名义双线附近\footnote{参考 \href{https://physics.nist.gov/PhysRefData/Handbook/Tables/sodiumtable2.htm}{NIST 钠谱线表}与 \href{https://physics.nist.gov/PhysRefData/Handbook/Tables/potassiumtable3_a.htm}{NIST 钾谱线表}。}留出 \(415\) 个未饱和峰顶。用九通道内的最大值作峰高，以两端连线为背景，用梯形法求高于背景部分的净面积。记原净面积为 \(A\)，补值后的净面积为 \(\widehat A\)。
-\begin{equation}
-e_A=100\%\,\frac{\lvert\widehat A-A\rvert}{A}.
-\end{equation}
-原邻谱法、同炉相似帧和邻谱岭回归的峰高误差中位数分别为 \(1.58\%\)、\(1.84\%\)、\(2.46\%\)，净面积误差中位数分别为 \(2.47\%\)、\(3.89\%\)、\(4.79\%\)。峰顶复核以原邻谱法为基线。
+\textbf{钠钾窄峰留点}把峰顶一道、峰心五道和整条谱带分别藏起来，比较补回后的峰位、峰高和净峰面积。图中前排是留点帧，后排是邻帧，各帧按自身峰高归一化：\par\nopagebreak[4]
+\smallskip\noindent
+\begin{minipage}{\linewidth}\centering
+\includegraphics[width=.99\linewidth]{q1-narrow-peak-results.pdf}
+\captionof*{figure}{6B03271 炉窄峰留点对照}
+\end{minipage}\par
 
-\par\addvspace{\baselineskip}\noindent\begin{minipage}{\linewidth}
-\setlength{\parindent}{2em}\indent
-\textbf{按缺口选择补法：}\par
-不同补法的误差随缺口类型而变。根据选型炉的结果，普通单点、时间首尾及 \(4\times7\) 缺口用邻谱岭回归，谱带单点、\(2\times5\) 及 \(4\times17\) 缺口用同炉相似帧，波长两端用八个谱形基底。表 \ref{tab:b1-draft-impute} 和表 \ref{tab:b1-draft-impute-baselines} 列出采用的补法与基线，以及它们在同批盲测点上的误差。
+基于上述核验，最终选出三种补法：同炉相似帧、邻谱岭回归和八个谱形基底。
 
-\par\smallskip\noindent
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}
+\item[$\bullet$] \textbf{同炉相似帧：}用缺口两侧的有效邻道匹配同炉参考帧，取最相似的九帧在目标波长的估计中位数，补回当前帧亮度。
+\item[$\bullet$] \textbf{邻谱岭回归：}在同炉参考帧上，用两侧邻道回归目标波长，岭惩罚限制权重，再用当前帧的有效邻道估计缺失光强。
+\item[$\bullet$] \textbf{八个谱形基底：}从同炉有效谱形提取八个基底，用当前帧可见波长估计组合系数，向缺口延伸谱形。
+\end{itemize}
+
+\par\smallskip\textbf{按缺口选择补法：}\par
+同一批盲测给出了不同缺口的选法。普通单点、时间首尾和 \(4\times7\) 缺口用邻谱岭回归，谱带单点、\(2\times5\) 及 \(4\times17\) 缺口用同炉相似帧，波长两端用八个谱形基底。谱带内只缺一道时，若前后各 \(2.5\) 秒内均有窄峰且峰位与缺口相距至多一道，改用同通道时间估计加邻谱校正。
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\begingroup
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.35}
 \captionsetup{justification=raggedright,singlelinecheck=false}
@@ -144,25 +105,20 @@ e_A=100\%\,\frac{\lvert\widehat A-A\rvert}{A}.
 \bottomrule
 \end{tabularx}
 \end{minipage}
-\end{minipage}
-\par\addvspace{\baselineskip}
+\endgroup
+\end{minipage}\par\smallskip
+\inlinefigure{.88\linewidth}{q1-draft-03-repaired.png}{6C02059 炉候选点补值前后对照\label{fig:b1-draft-fill}}
 
-全部盲测点的平均绝对百分比误差为 \(\mathbf{1.99\%}\)（约 \(2\%\)），中位数为 \(1.07\%\)。
-
-\medskip
-\textbf{筛查复核：}\par\nopagebreak
-\(9\,600\) 个注入坏点中检出 \(9\,555\) 个，\(9\,409\) 个重建读数与原实测相差不超过 \(10\%\)。\(7\,200\) 个短时平滑峰控制点中有 \(5\,071\) 个被标记。原值与补值相差约 \(15\%\) 以上时，用两侧实测复核。该规则在注入试验中误放回 \(1\) 个已知坏点，现场 \(819\) 个候选列入复核清单。
-
+\textbf{异常筛查对照。} 人工注入的 \(9\,600\) 个坏点中检出 \(9\,555\) 个，\(7\,200\) 个短时平滑峰控制点中有 \(5\,071\) 个被标记。
 \subsubsection{连续曲面构造与比较}
 
-补齐格点后，在相邻两采样时刻和相邻两波长之间构造曲面。令 \(u=(t-t_i)/(t_{i+1}-t_i)\)，\(v=(\lambda-\lambda_j)/(\lambda_{j+1}-\lambda_j)\)，\(b_0(s)=1-s,\ b_1(s)=s\)。以 \(\widetilde Y_{ij}=\log(1+\widetilde I_{ij})\) 定义
+补齐格点后，记格内相对位置为 \(u,v\)，四角权重 \(w_k\) 依次取 \((1-u)(1-v),\,u(1-v),\,(1-u)v,\,uv\)。设对应的四角光强为 \(\widetilde I_k\)，则
 \begin{equation}
-F(t,\lambda)=\exp\!\left(\sum_{r=0}^1\sum_{s=0}^1
-b_r(u)b_s(v)\widetilde Y_{i+r,j+s}\right)-1 .
+I(t,\lambda)=\exp\!\left(\sum_{k=1}^4 w_k\log(1+\widetilde I_k)\right)-1.
 \end{equation}
-四项权重非负且和为一，公共边由相同节点确定。曲面经过原网格节点，格内光强位于四角光强范围内。图 \ref{fig:b1-draft-ten} 展示十炉的全域曲面。各炉按波长着色，统一视角、色标和光强刻度。
+四角权重和为一，邻格在公共边取值一致。十炉曲面如下：
 
-\inlinefigure{.99\linewidth}{q1-draft-04-ten-surfaces.png}{十炉连续光谱曲面\label{fig:b1-draft-ten}}
+\inlinefigure{.93\linewidth}{q1-draft-04-ten-surfaces.png}{十炉连续光谱曲面\label{fig:b1-draft-ten}}
 
 在五个复核炉上，两种插值共用时间和波长奇偶交错的粗网格，留出 50\,000 个普通观测点与 4\,000 个目标谱带点。表 \ref{tab:b1-draft-surface} 比较留点相对误差。
 
@@ -184,21 +140,23 @@ b_r(u)b_s(v)\widetilde Y_{i+r,j+s}\right)-1 .
 
 \subsubsection{切片函数、四变量方程与物理检验}
 
-\textbf{固定时间或波长。} 固定 \(t=t_i\)，用同帧可用波长的 PCHIP 构造 \(g_i(\lambda)\)。固定 \(\lambda=\lambda_j\)，沿该波长的时间序列估计 \(Z_j(t)\)，加回帧亮度得到 \(h_j(t)=\exp[a(t)+Z_j(t)]-1\)。同时变化时，用全局二次拟合仪器强度。
+\textbf{固定时间或波长。} 先沿曲面的两个方向分别取切片。固定时间时，用同帧有效点沿波长做 PCHIP 插值。固定波长时，沿时间拟合扣过帧亮度的谱形，之后加回各帧亮度并换回原光强。再用时间和波长的全局二次式作对照。
 \[
-Q_2(t,\lambda)=b_0+b_1t+b_2\lambda+b_3t^2+b_4t\lambda+b_5\lambda^2 .
+I_{\mathrm{quad}}(t,\lambda)=b_0+b_1t+b_2\lambda+b_3t^2+b_4t\lambda+b_5\lambda^2 .
 \]
 这些函数从遮蔽后的原始观测拟合。在第 \ref{sec:q1-validation} 节的同一批 \(12\,640\) 个独立盲测点上，波长切片、带同帧亮度的时间切片、全局二次分别为 2.11\%、6.49\%、42.31\% 的中位误差。同一曲面的两条代入切片可用于查询，以上独立拟合则用于比较两方向的信息强弱。
 
-\textbf{加入吹氧的四变量拟合。} 令 \(q(t)\) 为原始累计吹氧量，\(v(t)\) 为含当前帧在内的最近六帧单侧斜率。把时间、波长、累计氧量和估计流量归一化为
+\textbf{加入吹氧的四变量拟合。} 本节以原始累计吹氧量 \(V(t)\) 为输入，氧枪流量 \(F(t)\) 用含当前帧的最近六帧单侧斜率估计。把时间、波长、累计氧量和估计流量归一化为
 \[
-\boldsymbol x=\left(t/600,\;(\lambda-700)/350,\;q(t)/4000,\;v(t)/10\right).
+\boldsymbol x=\left(t/600,\;(\lambda-700)/350,\;V(t)/4000,\;F(t)/10\right).
 \]
 在对数强度上拟合带岭惩罚的二次式。
 \begin{equation}
 G(\boldsymbol x)=\beta_0+\sum_a\beta_a x_a+\sum_{a\leq b}\gamma_{ab}x_ax_b .
 \end{equation}
-给定一炉的氧量和流量轨迹后，\(G(t,\lambda,q(t),v(t))\) 投回时波平面。五炉拟合，另五炉共 40\,000 个实测格点复核。只用时间和波长的中位数 / P90 为 45.61\% / 163.35\%，加入吹氧为 45.20\% / 223.16\%。四变量式保留与第二问的吹氧接口，可用于探索工况相关性。实时预测增益需要第三问用当时可用信号单独评价。
+\inlinefigure{.92\linewidth}{q1-four-variable-3d.pdf}{6C02060 炉实测光谱（左）与四变量拟合曲面（右）\label{fig:b1-equation-fit}}
+
+给定一炉的氧量和流量轨迹后，\(G(\boldsymbol x)\) 投回时波平面。五炉拟合，另五炉共 40\,000 个实测格点复核。只用时间和波长的中位数 / P90 为 45.61\% / 163.35\%，加入吹氧为 45.20\% / 223.16\%。四变量式保留与第二问的吹氧接口，可用于探索工况相关性。图 \ref{fig:b1-equation-fit} 对照同炉实测光谱和四变量拟合曲面。实时预测增益需要第三问用当时可用信号单独评价。
 
 \textbf{热辐射一致性。} 在连续背景谱窗，由 Wien 近似，若波长响应固定且变化主要表现为标量增益，则有
 \begin{equation}
@@ -206,4 +164,6 @@ G(\boldsymbol x)=\beta_0+\sum_a\beta_a x_a+\sum_{a\leq b}\gamma_{ab}x_ax_b .
 \simeq A_t+\frac{hc}{k_{\rm B}\lambda}
 \left(\frac{1}{T(t_0)}-\frac{1}{T(t)}\right).
 \end{equation}
-拟合用双方均有效、未饱和且远离窄谱带的波长\footnote{参见 \href{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication250-43.pdf}{NIST 辐射测温定标资料}。}。交付稿十炉逐帧回归的炉内 \(R^2\) 中位数介于约 0.32 和 0.99。钠、钾带用于验证局部峰形，辐射式用于核对宽带背景。解释绝对炉温仍需仪器响应、发射率和独立温度参照。
+拟合用双方均有效、未饱和且远离窄谱带的波长\footnote{参见 \href{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication250-43.pdf}{NIST 辐射测温定标资料}。}。交付稿十炉逐帧回归的炉内 \(R^2\) 中位数介于约 0.32 和 0.99。图 \ref{fig:b1-equation-wien} 以 \(241.0\) s 为参照，对比 \(146.5\) s 与 \(484.5\) s 的比值及其 Wien 直线拟合。解释绝对炉温仍需仪器响应、发射率和独立温度参照。
+
+\inlinefigure{.94\linewidth}{q1-wien-check.pdf}{6C02060 炉的 Wien 比值拟合（参照 \(241.0\) s，左 \(146.5\) s，\(R^2=0.526\)，右 \(484.5\) s，\(R^2=0.877\)）\label{fig:b1-equation-wien}}

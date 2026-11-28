@@ -1,0 +1,2399 @@
+{
+  "total": {
+    "current": {
+      "raw_marks": 20212,
+      "peak": [
+        11,
+        1919
+      ],
+      "count": {
+        "broad_dimming": [
+          27,
+          409240
+        ],
+        "broad_new_flags": [
+          27,
+          409240
+        ],
+        "mild_high": [
+          378,
+          1200
+        ],
+        "mild_low": [
+          361,
+          1200
+        ],
+        "strong_high": [
+          954,
+          1200
+        ],
+        "strong_low": [
+          957,
+          1200
+        ],
+        "high_cluster": [
+          1375,
+          2400
+        ],
+        "low_cluster": [
+          1498,
+          2400
+        ],
+        "brief_smooth_peak": [
+          1378,
+          7200
+        ]
+      },
+      "recovery": {
+        "mild_high": [
+          375,
+          1200
+        ],
+        "mild_low": [
+          360,
+          1200
+        ],
+        "strong_high": [
+          939,
+          1200
+        ],
+        "strong_low": [
+          950,
+          1200
+        ],
+        "high_cluster": [
+          1221,
+          2400
+        ],
+        "low_cluster": [
+          1364,
+          2400
+        ]
+      }
+    },
+    "guided": {
+      "raw_marks": 17831,
+      "peak": [
+        86,
+        1919
+      ],
+      "count": {
+        "broad_dimming": [
+          221,
+          409240
+        ],
+        "broad_new_flags": [
+          1,
+          409240
+        ],
+        "mild_high": [
+          1119,
+          1200
+        ],
+        "mild_low": [
+          1132,
+          1200
+        ],
+        "strong_high": [
+          1090,
+          1200
+        ],
+        "strong_low": [
+          1094,
+          1200
+        ],
+        "high_cluster": [
+          12,
+          2400
+        ],
+        "low_cluster": [
+          48,
+          2400
+        ],
+        "brief_smooth_peak": [
+          376,
+          7200
+        ]
+      },
+      "recovery": {
+        "mild_high": [
+          1089,
+          1200
+        ],
+        "mild_low": [
+          1108,
+          1200
+        ],
+        "strong_high": [
+          1054,
+          1200
+        ],
+        "strong_low": [
+          1053,
+          1200
+        ],
+        "high_cluster": [
+          8,
+          2400
+        ],
+        "low_cluster": [
+          40,
+          2400
+        ]
+      }
+    },
+    "guided_consensus": {
+      "raw_marks": 17397,
+      "peak": [
+        104,
+        1919
+      ],
+      "count": {
+        "broad_dimming": [
+          229,
+          409240
+        ],
+        "broad_new_flags": [
+          47,
+          409240
+        ],
+        "mild_high": [
+          949,
+          1200
+        ],
+        "mild_low": [
+          979,
+          1200
+        ],
+        "strong_high": [
+          1149,
+          1200
+        ],
+        "strong_low": [
+          1144,
+          1200
+        ],
+        "high_cluster": [
+          1544,
+          2400
+        ],
+        "low_cluster": [
+          1578,
+          2400
+        ],
+        "brief_smooth_peak": [
+          2206,
+          7200
+        ]
+      },
+      "recovery": {
+        "mild_high": [
+          932,
+          1200
+        ],
+        "mild_low": [
+          965,
+          1200
+        ],
+        "strong_high": [
+          1114,
+          1200
+        ],
+        "strong_low": [
+          1104,
+          1200
+        ],
+        "high_cluster": [
+          1420,
+          2400
+        ],
+        "low_cluster": [
+          1452,
+          2400
+        ]
+      }
+    }
+  },
+  "per_heat": {
+    "6B03205": {
+      "current": {
+        "cut": 10.0,
+        "raw_marks": 1289,
+        "peak": [
+          3,
+          500
+        ],
+        "count": {
+          "broad_dimming": [
+            0,
+            40934
+          ],
+          "broad_new_flags": [
+            0,
+            40934
+          ],
+          "mild_high": [
+            33,
+            120
+          ],
+          "mild_low": [
+            33,
+            120
+          ],
+          "strong_high": [
+            97,
+            120
+          ],
+          "strong_low": [
+            93,
+            120
+          ],
+          "high_cluster": [
+            146,
+            240
+          ],
+          "low_cluster": [
+            173,
+            240
+          ],
+          "brief_smooth_peak": [
+            137,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            32,
+            120
+          ],
+          "mild_low": [
+            32,
+            120
+          ],
+          "strong_high": [
+            94,
+            120
+          ],
+          "strong_low": [
+            93,
+            120
+          ],
+          "high_cluster": [
+            119,
+            240
+          ],
+          "low_cluster": [
+            156,
+            240
+          ]
+        }
+      },
+      "guided": {
+        "cut": 5.193182743625184,
+        "raw_marks": 1212,
+        "peak": [
+          21,
+          500
+        ],
+        "count": {
+          "broad_dimming": [
+            5,
+            40934
+          ],
+          "broad_new_flags": [
+            0,
+            40934
+          ],
+          "mild_high": [
+            100,
+            120
+          ],
+          "mild_low": [
+            107,
+            120
+          ],
+          "strong_high": [
+            115,
+            120
+          ],
+          "strong_low": [
+            116,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            16,
+            240
+          ],
+          "brief_smooth_peak": [
+            112,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            94,
+            120
+          ],
+          "mild_low": [
+            101,
+            120
+          ],
+          "strong_high": [
+            110,
+            120
+          ],
+          "strong_low": [
+            106,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            12,
+            240
+          ]
+        }
+      },
+      "guided_consensus": {
+        "cut": 3.9880204483699124,
+        "raw_marks": 1162,
+        "peak": [
+          33,
+          500
+        ],
+        "count": {
+          "broad_dimming": [
+            9,
+            40934
+          ],
+          "broad_new_flags": [
+            2,
+            40934
+          ],
+          "mild_high": [
+            86,
+            120
+          ],
+          "mild_low": [
+            91,
+            120
+          ],
+          "strong_high": [
+            119,
+            120
+          ],
+          "strong_low": [
+            112,
+            120
+          ],
+          "high_cluster": [
+            162,
+            240
+          ],
+          "low_cluster": [
+            196,
+            240
+          ],
+          "brief_smooth_peak": [
+            235,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            83,
+            120
+          ],
+          "mild_low": [
+            86,
+            120
+          ],
+          "strong_high": [
+            114,
+            120
+          ],
+          "strong_low": [
+            105,
+            120
+          ],
+          "high_cluster": [
+            144,
+            240
+          ],
+          "low_cluster": [
+            183,
+            240
+          ]
+        }
+      }
+    },
+    "6B03206": {
+      "current": {
+        "cut": 10.0,
+        "raw_marks": 1316,
+        "peak": [
+          5,
+          274
+        ],
+        "count": {
+          "broad_dimming": [
+            0,
+            40929
+          ],
+          "broad_new_flags": [
+            0,
+            40929
+          ],
+          "mild_high": [
+            55,
+            120
+          ],
+          "mild_low": [
+            38,
+            120
+          ],
+          "strong_high": [
+            99,
+            120
+          ],
+          "strong_low": [
+            103,
+            120
+          ],
+          "high_cluster": [
+            174,
+            240
+          ],
+          "low_cluster": [
+            126,
+            240
+          ],
+          "brief_smooth_peak": [
+            137,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            55,
+            120
+          ],
+          "mild_low": [
+            38,
+            120
+          ],
+          "strong_high": [
+            97,
+            120
+          ],
+          "strong_low": [
+            103,
+            120
+          ],
+          "high_cluster": [
+            154,
+            240
+          ],
+          "low_cluster": [
+            115,
+            240
+          ]
+        }
+      },
+      "guided": {
+        "cut": 4.394466414367628,
+        "raw_marks": 1087,
+        "peak": [
+          18,
+          274
+        ],
+        "count": {
+          "broad_dimming": [
+            13,
+            40929
+          ],
+          "broad_new_flags": [
+            0,
+            40929
+          ],
+          "mild_high": [
+            117,
+            120
+          ],
+          "mild_low": [
+            115,
+            120
+          ],
+          "strong_high": [
+            116,
+            120
+          ],
+          "strong_low": [
+            115,
+            120
+          ],
+          "high_cluster": [
+            6,
+            240
+          ],
+          "low_cluster": [
+            6,
+            240
+          ],
+          "brief_smooth_peak": [
+            47,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            116,
+            120
+          ],
+          "mild_low": [
+            113,
+            120
+          ],
+          "strong_high": [
+            110,
+            120
+          ],
+          "strong_low": [
+            110,
+            120
+          ],
+          "high_cluster": [
+            4,
+            240
+          ],
+          "low_cluster": [
+            5,
+            240
+          ]
+        }
+      },
+      "guided_consensus": {
+        "cut": 3.4963311122513026,
+        "raw_marks": 1116,
+        "peak": [
+          13,
+          274
+        ],
+        "count": {
+          "broad_dimming": [
+            26,
+            40929
+          ],
+          "broad_new_flags": [
+            12,
+            40929
+          ],
+          "mild_high": [
+            104,
+            120
+          ],
+          "mild_low": [
+            102,
+            120
+          ],
+          "strong_high": [
+            119,
+            120
+          ],
+          "strong_low": [
+            115,
+            120
+          ],
+          "high_cluster": [
+            198,
+            240
+          ],
+          "low_cluster": [
+            135,
+            240
+          ],
+          "brief_smooth_peak": [
+            248,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            104,
+            120
+          ],
+          "mild_low": [
+            101,
+            120
+          ],
+          "strong_high": [
+            112,
+            120
+          ],
+          "strong_low": [
+            111,
+            120
+          ],
+          "high_cluster": [
+            190,
+            240
+          ],
+          "low_cluster": [
+            119,
+            240
+          ]
+        }
+      }
+    },
+    "6B03270": {
+      "current": {
+        "cut": 10.0,
+        "raw_marks": 738,
+        "peak": [
+          0,
+          256
+        ],
+        "count": {
+          "broad_dimming": [
+            0,
+            40935
+          ],
+          "broad_new_flags": [
+            0,
+            40935
+          ],
+          "mild_high": [
+            41,
+            120
+          ],
+          "mild_low": [
+            37,
+            120
+          ],
+          "strong_high": [
+            101,
+            120
+          ],
+          "strong_low": [
+            100,
+            120
+          ],
+          "high_cluster": [
+            180,
+            240
+          ],
+          "low_cluster": [
+            183,
+            240
+          ],
+          "brief_smooth_peak": [
+            165,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            41,
+            120
+          ],
+          "mild_low": [
+            37,
+            120
+          ],
+          "strong_high": [
+            99,
+            120
+          ],
+          "strong_low": [
+            97,
+            120
+          ],
+          "high_cluster": [
+            170,
+            240
+          ],
+          "low_cluster": [
+            174,
+            240
+          ]
+        }
+      },
+      "guided": {
+        "cut": 4.285810110352394,
+        "raw_marks": 692,
+        "peak": [
+          4,
+          256
+        ],
+        "count": {
+          "broad_dimming": [
+            3,
+            40935
+          ],
+          "broad_new_flags": [
+            0,
+            40935
+          ],
+          "mild_high": [
+            115,
+            120
+          ],
+          "mild_low": [
+            115,
+            120
+          ],
+          "strong_high": [
+            116,
+            120
+          ],
+          "strong_low": [
+            117,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            0,
+            240
+          ],
+          "brief_smooth_peak": [
+            36,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            111,
+            120
+          ],
+          "mild_low": [
+            111,
+            120
+          ],
+          "strong_high": [
+            108,
+            120
+          ],
+          "strong_low": [
+            111,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            0,
+            240
+          ]
+        }
+      },
+      "guided_consensus": {
+        "cut": 3.4592651617806,
+        "raw_marks": 731,
+        "peak": [
+          7,
+          256
+        ],
+        "count": {
+          "broad_dimming": [
+            6,
+            40935
+          ],
+          "broad_new_flags": [
+            3,
+            40935
+          ],
+          "mild_high": [
+            107,
+            120
+          ],
+          "mild_low": [
+            106,
+            120
+          ],
+          "strong_high": [
+            117,
+            120
+          ],
+          "strong_low": [
+            120,
+            120
+          ],
+          "high_cluster": [
+            202,
+            240
+          ],
+          "low_cluster": [
+            179,
+            240
+          ],
+          "brief_smooth_peak": [
+            258,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            103,
+            120
+          ],
+          "mild_low": [
+            102,
+            120
+          ],
+          "strong_high": [
+            110,
+            120
+          ],
+          "strong_low": [
+            113,
+            120
+          ],
+          "high_cluster": [
+            190,
+            240
+          ],
+          "low_cluster": [
+            174,
+            240
+          ]
+        }
+      }
+    },
+    "6B03271": {
+      "current": {
+        "cut": 10.0,
+        "raw_marks": 681,
+        "peak": [
+          0,
+          402
+        ],
+        "count": {
+          "broad_dimming": [
+            0,
+            40932
+          ],
+          "broad_new_flags": [
+            0,
+            40932
+          ],
+          "mild_high": [
+            34,
+            120
+          ],
+          "mild_low": [
+            31,
+            120
+          ],
+          "strong_high": [
+            101,
+            120
+          ],
+          "strong_low": [
+            88,
+            120
+          ],
+          "high_cluster": [
+            135,
+            240
+          ],
+          "low_cluster": [
+            168,
+            240
+          ],
+          "brief_smooth_peak": [
+            152,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            34,
+            120
+          ],
+          "mild_low": [
+            31,
+            120
+          ],
+          "strong_high": [
+            99,
+            120
+          ],
+          "strong_low": [
+            88,
+            120
+          ],
+          "high_cluster": [
+            113,
+            240
+          ],
+          "low_cluster": [
+            145,
+            240
+          ]
+        }
+      },
+      "guided": {
+        "cut": 4.261512332508452,
+        "raw_marks": 660,
+        "peak": [
+          7,
+          402
+        ],
+        "count": {
+          "broad_dimming": [
+            0,
+            40932
+          ],
+          "broad_new_flags": [
+            0,
+            40932
+          ],
+          "mild_high": [
+            117,
+            120
+          ],
+          "mild_low": [
+            117,
+            120
+          ],
+          "strong_high": [
+            117,
+            120
+          ],
+          "strong_low": [
+            116,
+            120
+          ],
+          "high_cluster": [
+            6,
+            240
+          ],
+          "low_cluster": [
+            0,
+            240
+          ],
+          "brief_smooth_peak": [
+            44,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            115,
+            120
+          ],
+          "mild_low": [
+            114,
+            120
+          ],
+          "strong_high": [
+            112,
+            120
+          ],
+          "strong_low": [
+            110,
+            120
+          ],
+          "high_cluster": [
+            4,
+            240
+          ],
+          "low_cluster": [
+            0,
+            240
+          ]
+        }
+      },
+      "guided_consensus": {
+        "cut": 3.536659184706919,
+        "raw_marks": 640,
+        "peak": [
+          7,
+          402
+        ],
+        "count": {
+          "broad_dimming": [
+            6,
+            40932
+          ],
+          "broad_new_flags": [
+            2,
+            40932
+          ],
+          "mild_high": [
+            98,
+            120
+          ],
+          "mild_low": [
+            96,
+            120
+          ],
+          "strong_high": [
+            117,
+            120
+          ],
+          "strong_low": [
+            114,
+            120
+          ],
+          "high_cluster": [
+            134,
+            240
+          ],
+          "low_cluster": [
+            176,
+            240
+          ],
+          "brief_smooth_peak": [
+            252,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            97,
+            120
+          ],
+          "mild_low": [
+            94,
+            120
+          ],
+          "strong_high": [
+            113,
+            120
+          ],
+          "strong_low": [
+            109,
+            120
+          ],
+          "high_cluster": [
+            118,
+            240
+          ],
+          "low_cluster": [
+            169,
+            240
+          ]
+        }
+      }
+    },
+    "6C02057": {
+      "current": {
+        "cut": 10.0,
+        "raw_marks": 2494,
+        "peak": [
+          0,
+          70
+        ],
+        "count": {
+          "broad_dimming": [
+            19,
+            40863
+          ],
+          "broad_new_flags": [
+            19,
+            40863
+          ],
+          "mild_high": [
+            30,
+            120
+          ],
+          "mild_low": [
+            43,
+            120
+          ],
+          "strong_high": [
+            97,
+            120
+          ],
+          "strong_low": [
+            89,
+            120
+          ],
+          "high_cluster": [
+            113,
+            240
+          ],
+          "low_cluster": [
+            143,
+            240
+          ],
+          "brief_smooth_peak": [
+            116,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            29,
+            120
+          ],
+          "mild_low": [
+            43,
+            120
+          ],
+          "strong_high": [
+            96,
+            120
+          ],
+          "strong_low": [
+            89,
+            120
+          ],
+          "high_cluster": [
+            96,
+            240
+          ],
+          "low_cluster": [
+            128,
+            240
+          ]
+        }
+      },
+      "guided": {
+        "cut": 3.4505694749679496,
+        "raw_marks": 2210,
+        "peak": [
+          1,
+          70
+        ],
+        "count": {
+          "broad_dimming": [
+            82,
+            40863
+          ],
+          "broad_new_flags": [
+            1,
+            40863
+          ],
+          "mild_high": [
+            108,
+            120
+          ],
+          "mild_low": [
+            107,
+            120
+          ],
+          "strong_high": [
+            101,
+            120
+          ],
+          "strong_low": [
+            99,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            2,
+            240
+          ],
+          "brief_smooth_peak": [
+            14,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            105,
+            120
+          ],
+          "mild_low": [
+            105,
+            120
+          ],
+          "strong_high": [
+            100,
+            120
+          ],
+          "strong_low": [
+            94,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            1,
+            240
+          ]
+        }
+      },
+      "guided_consensus": {
+        "cut": 3.0,
+        "raw_marks": 1859,
+        "peak": [
+          2,
+          70
+        ],
+        "count": {
+          "broad_dimming": [
+            81,
+            40863
+          ],
+          "broad_new_flags": [
+            0,
+            40863
+          ],
+          "mild_high": [
+            97,
+            120
+          ],
+          "mild_low": [
+            103,
+            120
+          ],
+          "strong_high": [
+            112,
+            120
+          ],
+          "strong_low": [
+            113,
+            120
+          ],
+          "high_cluster": [
+            156,
+            240
+          ],
+          "low_cluster": [
+            144,
+            240
+          ],
+          "brief_smooth_peak": [
+            216,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            94,
+            120
+          ],
+          "mild_low": [
+            102,
+            120
+          ],
+          "strong_high": [
+            111,
+            120
+          ],
+          "strong_low": [
+            108,
+            120
+          ],
+          "high_cluster": [
+            147,
+            240
+          ],
+          "low_cluster": [
+            129,
+            240
+          ]
+        }
+      }
+    },
+    "6C02058": {
+      "current": {
+        "cut": 10.0,
+        "raw_marks": 1937,
+        "peak": [
+          1,
+          107
+        ],
+        "count": {
+          "broad_dimming": [
+            0,
+            40898
+          ],
+          "broad_new_flags": [
+            0,
+            40898
+          ],
+          "mild_high": [
+            8,
+            120
+          ],
+          "mild_low": [
+            6,
+            120
+          ],
+          "strong_high": [
+            74,
+            120
+          ],
+          "strong_low": [
+            77,
+            120
+          ],
+          "high_cluster": [
+            69,
+            240
+          ],
+          "low_cluster": [
+            63,
+            240
+          ],
+          "brief_smooth_peak": [
+            52,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            8,
+            120
+          ],
+          "mild_low": [
+            6,
+            120
+          ],
+          "strong_high": [
+            74,
+            120
+          ],
+          "strong_low": [
+            77,
+            120
+          ],
+          "high_cluster": [
+            60,
+            240
+          ],
+          "low_cluster": [
+            48,
+            240
+          ]
+        }
+      },
+      "guided": {
+        "cut": 4.519003322055203,
+        "raw_marks": 1807,
+        "peak": [
+          6,
+          107
+        ],
+        "count": {
+          "broad_dimming": [
+            12,
+            40898
+          ],
+          "broad_new_flags": [
+            0,
+            40898
+          ],
+          "mild_high": [
+            115,
+            120
+          ],
+          "mild_low": [
+            110,
+            120
+          ],
+          "strong_high": [
+            101,
+            120
+          ],
+          "strong_low": [
+            92,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            6,
+            240
+          ],
+          "brief_smooth_peak": [
+            50,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            113,
+            120
+          ],
+          "mild_low": [
+            109,
+            120
+          ],
+          "strong_high": [
+            98,
+            120
+          ],
+          "strong_low": [
+            91,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            5,
+            240
+          ]
+        }
+      },
+      "guided_consensus": {
+        "cut": 3.4873497438625543,
+        "raw_marks": 1837,
+        "peak": [
+          4,
+          107
+        ],
+        "count": {
+          "broad_dimming": [
+            10,
+            40898
+          ],
+          "broad_new_flags": [
+            6,
+            40898
+          ],
+          "mild_high": [
+            66,
+            120
+          ],
+          "mild_low": [
+            76,
+            120
+          ],
+          "strong_high": [
+            99,
+            120
+          ],
+          "strong_low": [
+            107,
+            120
+          ],
+          "high_cluster": [
+            112,
+            240
+          ],
+          "low_cluster": [
+            107,
+            240
+          ],
+          "brief_smooth_peak": [
+            126,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            65,
+            120
+          ],
+          "mild_low": [
+            76,
+            120
+          ],
+          "strong_high": [
+            99,
+            120
+          ],
+          "strong_low": [
+            105,
+            120
+          ],
+          "high_cluster": [
+            93,
+            240
+          ],
+          "low_cluster": [
+            88,
+            240
+          ]
+        }
+      }
+    },
+    "6C02059": {
+      "current": {
+        "cut": 10.0,
+        "raw_marks": 2071,
+        "peak": [
+          2,
+          71
+        ],
+        "count": {
+          "broad_dimming": [
+            8,
+            40938
+          ],
+          "broad_new_flags": [
+            8,
+            40938
+          ],
+          "mild_high": [
+            54,
+            120
+          ],
+          "mild_low": [
+            55,
+            120
+          ],
+          "strong_high": [
+            102,
+            120
+          ],
+          "strong_low": [
+            101,
+            120
+          ],
+          "high_cluster": [
+            132,
+            240
+          ],
+          "low_cluster": [
+            166,
+            240
+          ],
+          "brief_smooth_peak": [
+            164,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            53,
+            120
+          ],
+          "mild_low": [
+            55,
+            120
+          ],
+          "strong_high": [
+            102,
+            120
+          ],
+          "strong_low": [
+            101,
+            120
+          ],
+          "high_cluster": [
+            129,
+            240
+          ],
+          "low_cluster": [
+            154,
+            240
+          ]
+        }
+      },
+      "guided": {
+        "cut": 3.8659632702867186,
+        "raw_marks": 1923,
+        "peak": [
+          6,
+          71
+        ],
+        "count": {
+          "broad_dimming": [
+            46,
+            40938
+          ],
+          "broad_new_flags": [
+            0,
+            40938
+          ],
+          "mild_high": [
+            114,
+            120
+          ],
+          "mild_low": [
+            118,
+            120
+          ],
+          "strong_high": [
+            112,
+            120
+          ],
+          "strong_low": [
+            114,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            0,
+            240
+          ],
+          "brief_smooth_peak": [
+            29,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            110,
+            120
+          ],
+          "mild_low": [
+            117,
+            120
+          ],
+          "strong_high": [
+            112,
+            120
+          ],
+          "strong_low": [
+            110,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            0,
+            240
+          ]
+        }
+      },
+      "guided_consensus": {
+        "cut": 3.1751699407020766,
+        "raw_marks": 1982,
+        "peak": [
+          8,
+          71
+        ],
+        "count": {
+          "broad_dimming": [
+            33,
+            40938
+          ],
+          "broad_new_flags": [
+            10,
+            40938
+          ],
+          "mild_high": [
+            106,
+            120
+          ],
+          "mild_low": [
+            105,
+            120
+          ],
+          "strong_high": [
+            118,
+            120
+          ],
+          "strong_low": [
+            116,
+            120
+          ],
+          "high_cluster": [
+            140,
+            240
+          ],
+          "low_cluster": [
+            159,
+            240
+          ],
+          "brief_smooth_peak": [
+            246,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            104,
+            120
+          ],
+          "mild_low": [
+            104,
+            120
+          ],
+          "strong_high": [
+            115,
+            120
+          ],
+          "strong_low": [
+            113,
+            120
+          ],
+          "high_cluster": [
+            121,
+            240
+          ],
+          "low_cluster": [
+            146,
+            240
+          ]
+        }
+      }
+    },
+    "6C02060": {
+      "current": {
+        "cut": 10.0,
+        "raw_marks": 3010,
+        "peak": [
+          0,
+          131
+        ],
+        "count": {
+          "broad_dimming": [
+            0,
+            40937
+          ],
+          "broad_new_flags": [
+            0,
+            40937
+          ],
+          "mild_high": [
+            43,
+            120
+          ],
+          "mild_low": [
+            40,
+            120
+          ],
+          "strong_high": [
+            102,
+            120
+          ],
+          "strong_low": [
+            105,
+            120
+          ],
+          "high_cluster": [
+            153,
+            240
+          ],
+          "low_cluster": [
+            157,
+            240
+          ],
+          "brief_smooth_peak": [
+            176,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            43,
+            120
+          ],
+          "mild_low": [
+            40,
+            120
+          ],
+          "strong_high": [
+            99,
+            120
+          ],
+          "strong_low": [
+            105,
+            120
+          ],
+          "high_cluster": [
+            140,
+            240
+          ],
+          "low_cluster": [
+            145,
+            240
+          ]
+        }
+      },
+      "guided": {
+        "cut": 3.6397183309639964,
+        "raw_marks": 2553,
+        "peak": [
+          11,
+          131
+        ],
+        "count": {
+          "broad_dimming": [
+            17,
+            40937
+          ],
+          "broad_new_flags": [
+            0,
+            40937
+          ],
+          "mild_high": [
+            111,
+            120
+          ],
+          "mild_low": [
+            113,
+            120
+          ],
+          "strong_high": [
+            108,
+            120
+          ],
+          "strong_low": [
+            105,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            0,
+            240
+          ],
+          "brief_smooth_peak": [
+            18,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            107,
+            120
+          ],
+          "mild_low": [
+            113,
+            120
+          ],
+          "strong_high": [
+            103,
+            120
+          ],
+          "strong_low": [
+            105,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            0,
+            240
+          ]
+        }
+      },
+      "guided_consensus": {
+        "cut": 3.0,
+        "raw_marks": 3174,
+        "peak": [
+          16,
+          131
+        ],
+        "count": {
+          "broad_dimming": [
+            25,
+            40937
+          ],
+          "broad_new_flags": [
+            5,
+            40937
+          ],
+          "mild_high": [
+            97,
+            120
+          ],
+          "mild_low": [
+            103,
+            120
+          ],
+          "strong_high": [
+            117,
+            120
+          ],
+          "strong_low": [
+            115,
+            120
+          ],
+          "high_cluster": [
+            145,
+            240
+          ],
+          "low_cluster": [
+            167,
+            240
+          ],
+          "brief_smooth_peak": [
+            249,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            95,
+            120
+          ],
+          "mild_low": [
+            103,
+            120
+          ],
+          "strong_high": [
+            112,
+            120
+          ],
+          "strong_low": [
+            115,
+            120
+          ],
+          "high_cluster": [
+            139,
+            240
+          ],
+          "low_cluster": [
+            152,
+            240
+          ]
+        }
+      }
+    },
+    "6C02107": {
+      "current": {
+        "cut": 10.0,
+        "raw_marks": 4543,
+        "peak": [
+          0,
+          79
+        ],
+        "count": {
+          "broad_dimming": [
+            0,
+            40939
+          ],
+          "broad_new_flags": [
+            0,
+            40939
+          ],
+          "mild_high": [
+            39,
+            120
+          ],
+          "mild_low": [
+            29,
+            120
+          ],
+          "strong_high": [
+            88,
+            120
+          ],
+          "strong_low": [
+            100,
+            120
+          ],
+          "high_cluster": [
+            134,
+            240
+          ],
+          "low_cluster": [
+            160,
+            240
+          ],
+          "brief_smooth_peak": [
+            150,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            39,
+            120
+          ],
+          "mild_low": [
+            29,
+            120
+          ],
+          "strong_high": [
+            87,
+            120
+          ],
+          "strong_low": [
+            98,
+            120
+          ],
+          "high_cluster": [
+            114,
+            240
+          ],
+          "low_cluster": [
+            156,
+            240
+          ]
+        }
+      },
+      "guided": {
+        "cut": 3.396296435398541,
+        "raw_marks": 3850,
+        "peak": [
+          8,
+          79
+        ],
+        "count": {
+          "broad_dimming": [
+            32,
+            40939
+          ],
+          "broad_new_flags": [
+            0,
+            40939
+          ],
+          "mild_high": [
+            108,
+            120
+          ],
+          "mild_low": [
+            113,
+            120
+          ],
+          "strong_high": [
+            97,
+            120
+          ],
+          "strong_low": [
+            107,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            6,
+            240
+          ],
+          "brief_smooth_peak": [
+            7,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            105,
+            120
+          ],
+          "mild_low": [
+            110,
+            120
+          ],
+          "strong_high": [
+            96,
+            120
+          ],
+          "strong_low": [
+            106,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            6,
+            240
+          ]
+        }
+      },
+      "guided_consensus": {
+        "cut": 3.0,
+        "raw_marks": 3012,
+        "peak": [
+          10,
+          79
+        ],
+        "count": {
+          "broad_dimming": [
+            11,
+            40939
+          ],
+          "broad_new_flags": [
+            1,
+            40939
+          ],
+          "mild_high": [
+            90,
+            120
+          ],
+          "mild_low": [
+            94,
+            120
+          ],
+          "strong_high": [
+            115,
+            120
+          ],
+          "strong_low": [
+            116,
+            120
+          ],
+          "high_cluster": [
+            161,
+            240
+          ],
+          "low_cluster": [
+            165,
+            240
+          ],
+          "brief_smooth_peak": [
+            190,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            89,
+            120
+          ],
+          "mild_low": [
+            94,
+            120
+          ],
+          "strong_high": [
+            114,
+            120
+          ],
+          "strong_low": [
+            114,
+            120
+          ],
+          "high_cluster": [
+            153,
+            240
+          ],
+          "low_cluster": [
+            162,
+            240
+          ]
+        }
+      }
+    },
+    "6C02108": {
+      "current": {
+        "cut": 10.0,
+        "raw_marks": 2133,
+        "peak": [
+          0,
+          29
+        ],
+        "count": {
+          "broad_dimming": [
+            0,
+            40935
+          ],
+          "broad_new_flags": [
+            0,
+            40935
+          ],
+          "mild_high": [
+            41,
+            120
+          ],
+          "mild_low": [
+            49,
+            120
+          ],
+          "strong_high": [
+            93,
+            120
+          ],
+          "strong_low": [
+            101,
+            120
+          ],
+          "high_cluster": [
+            139,
+            240
+          ],
+          "low_cluster": [
+            159,
+            240
+          ],
+          "brief_smooth_peak": [
+            129,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            41,
+            120
+          ],
+          "mild_low": [
+            49,
+            120
+          ],
+          "strong_high": [
+            92,
+            120
+          ],
+          "strong_low": [
+            99,
+            120
+          ],
+          "high_cluster": [
+            126,
+            240
+          ],
+          "low_cluster": [
+            143,
+            240
+          ]
+        }
+      },
+      "guided": {
+        "cut": 3.6527435531550587,
+        "raw_marks": 1837,
+        "peak": [
+          4,
+          29
+        ],
+        "count": {
+          "broad_dimming": [
+            11,
+            40935
+          ],
+          "broad_new_flags": [
+            0,
+            40935
+          ],
+          "mild_high": [
+            114,
+            120
+          ],
+          "mild_low": [
+            117,
+            120
+          ],
+          "strong_high": [
+            107,
+            120
+          ],
+          "strong_low": [
+            113,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            12,
+            240
+          ],
+          "brief_smooth_peak": [
+            19,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            113,
+            120
+          ],
+          "mild_low": [
+            115,
+            120
+          ],
+          "strong_high": [
+            105,
+            120
+          ],
+          "strong_low": [
+            110,
+            120
+          ],
+          "high_cluster": [
+            0,
+            240
+          ],
+          "low_cluster": [
+            11,
+            240
+          ]
+        }
+      },
+      "guided_consensus": {
+        "cut": 3.0,
+        "raw_marks": 1884,
+        "peak": [
+          4,
+          29
+        ],
+        "count": {
+          "broad_dimming": [
+            22,
+            40935
+          ],
+          "broad_new_flags": [
+            6,
+            40935
+          ],
+          "mild_high": [
+            98,
+            120
+          ],
+          "mild_low": [
+            103,
+            120
+          ],
+          "strong_high": [
+            116,
+            120
+          ],
+          "strong_low": [
+            116,
+            120
+          ],
+          "high_cluster": [
+            134,
+            240
+          ],
+          "low_cluster": [
+            150,
+            240
+          ],
+          "brief_smooth_peak": [
+            186,
+            720
+          ]
+        },
+        "recovery": {
+          "mild_high": [
+            98,
+            120
+          ],
+          "mild_low": [
+            103,
+            120
+          ],
+          "strong_high": [
+            114,
+            120
+          ],
+          "strong_low": [
+            111,
+            120
+          ],
+          "high_cluster": [
+            125,
+            240
+          ],
+          "low_cluster": [
+            130,
+            240
+          ]
+        }
+      }
+    }
+  }
+}
