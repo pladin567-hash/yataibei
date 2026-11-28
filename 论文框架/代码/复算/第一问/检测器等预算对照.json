@@ -1,0 +1,1522 @@
+{
+  "6B03205": {
+    "temporal_mad": {
+      "threshold": 10,
+      "original_marked": 1289,
+      "counts": {
+        "up_2": [
+          106,
+          160
+        ],
+        "up_4": [
+          133,
+          160
+        ],
+        "down_2": [
+          113,
+          160
+        ],
+        "down_4": [
+          136,
+          160
+        ],
+        "small_cluster": [
+          268,
+          360
+        ],
+        "persistent_line": [
+          1,
+          450
+        ]
+      }
+    },
+    "global_mad": {
+      "threshold": 6.034639668368573,
+      "original_marked": 1308,
+      "counts": {
+        "up_2": [
+          40,
+          160
+        ],
+        "up_4": [
+          102,
+          160
+        ],
+        "down_2": [
+          46,
+          160
+        ],
+        "down_4": [
+          101,
+          160
+        ],
+        "small_cluster": [
+          199,
+          360
+        ],
+        "persistent_line": [
+          12,
+          450
+        ]
+      }
+    },
+    "second_difference": {
+      "threshold": 6.183398416123917,
+      "original_marked": 1414,
+      "counts": {
+        "up_2": [
+          77,
+          160
+        ],
+        "up_4": [
+          26,
+          160
+        ],
+        "down_2": [
+          82,
+          160
+        ],
+        "down_4": [
+          27,
+          160
+        ],
+        "small_cluster": [
+          36,
+          360
+        ],
+        "persistent_line": [
+          61,
+          450
+        ]
+      }
+    },
+    "spectral_mad": {
+      "threshold": 5.187867884209581,
+      "original_marked": 1193,
+      "counts": {
+        "up_2": [
+          160,
+          160
+        ],
+        "up_4": [
+          160,
+          160
+        ],
+        "down_2": [
+          160,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          357,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "two_axis_consensus": {
+      "threshold": 3.650995316863402,
+      "original_marked": 1289,
+      "counts": {
+        "up_2": [
+          144,
+          160
+        ],
+        "up_4": [
+          158,
+          160
+        ],
+        "down_2": [
+          145,
+          160
+        ],
+        "down_4": [
+          158,
+          160
+        ],
+        "small_cluster": [
+          324,
+          360
+        ],
+        "persistent_line": [
+          27,
+          450
+        ]
+      }
+    }
+  },
+  "6B03206": {
+    "temporal_mad": {
+      "threshold": 10,
+      "original_marked": 1316,
+      "counts": {
+        "up_2": [
+          116,
+          160
+        ],
+        "up_4": [
+          133,
+          160
+        ],
+        "down_2": [
+          128,
+          160
+        ],
+        "down_4": [
+          140,
+          160
+        ],
+        "small_cluster": [
+          301,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "global_mad": {
+      "threshold": 5.798718516587996,
+      "original_marked": 933,
+      "counts": {
+        "up_2": [
+          65,
+          160
+        ],
+        "up_4": [
+          107,
+          160
+        ],
+        "down_2": [
+          70,
+          160
+        ],
+        "down_4": [
+          117,
+          160
+        ],
+        "small_cluster": [
+          253,
+          360
+        ],
+        "persistent_line": [
+          14,
+          450
+        ]
+      }
+    },
+    "second_difference": {
+      "threshold": 6.8322038818794555,
+      "original_marked": 832,
+      "counts": {
+        "up_2": [
+          82,
+          160
+        ],
+        "up_4": [
+          43,
+          160
+        ],
+        "down_2": [
+          84,
+          160
+        ],
+        "down_4": [
+          33,
+          160
+        ],
+        "small_cluster": [
+          24,
+          360
+        ],
+        "persistent_line": [
+          42,
+          450
+        ]
+      }
+    },
+    "spectral_mad": {
+      "threshold": 4.2437773707623645,
+      "original_marked": 1246,
+      "counts": {
+        "up_2": [
+          160,
+          160
+        ],
+        "up_4": [
+          160,
+          160
+        ],
+        "down_2": [
+          160,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          360,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "two_axis_consensus": {
+      "threshold": 3.2032309817617297,
+      "original_marked": 1311,
+      "counts": {
+        "up_2": [
+          156,
+          160
+        ],
+        "up_4": [
+          159,
+          160
+        ],
+        "down_2": [
+          153,
+          160
+        ],
+        "down_4": [
+          157,
+          160
+        ],
+        "small_cluster": [
+          349,
+          360
+        ],
+        "persistent_line": [
+          29,
+          450
+        ]
+      }
+    }
+  },
+  "6B03270": {
+    "temporal_mad": {
+      "threshold": 10,
+      "original_marked": 738,
+      "counts": {
+        "up_2": [
+          109,
+          160
+        ],
+        "up_4": [
+          136,
+          160
+        ],
+        "down_2": [
+          108,
+          160
+        ],
+        "down_4": [
+          136,
+          160
+        ],
+        "small_cluster": [
+          275,
+          360
+        ],
+        "persistent_line": [
+          1,
+          450
+        ]
+      }
+    },
+    "global_mad": {
+      "threshold": 6.924185408463058,
+      "original_marked": 644,
+      "counts": {
+        "up_2": [
+          82,
+          160
+        ],
+        "up_4": [
+          129,
+          160
+        ],
+        "down_2": [
+          86,
+          160
+        ],
+        "down_4": [
+          124,
+          160
+        ],
+        "small_cluster": [
+          259,
+          360
+        ],
+        "persistent_line": [
+          4,
+          450
+        ]
+      }
+    },
+    "second_difference": {
+      "threshold": 6.8274538873503925,
+      "original_marked": 694,
+      "counts": {
+        "up_2": [
+          69,
+          160
+        ],
+        "up_4": [
+          38,
+          160
+        ],
+        "down_2": [
+          70,
+          160
+        ],
+        "down_4": [
+          35,
+          160
+        ],
+        "small_cluster": [
+          48,
+          360
+        ],
+        "persistent_line": [
+          44,
+          450
+        ]
+      }
+    },
+    "spectral_mad": {
+      "threshold": 4.245448108416847,
+      "original_marked": 726,
+      "counts": {
+        "up_2": [
+          160,
+          160
+        ],
+        "up_4": [
+          160,
+          160
+        ],
+        "down_2": [
+          160,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          360,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "two_axis_consensus": {
+      "threshold": 3.3115558178974265,
+      "original_marked": 738,
+      "counts": {
+        "up_2": [
+          146,
+          160
+        ],
+        "up_4": [
+          159,
+          160
+        ],
+        "down_2": [
+          154,
+          160
+        ],
+        "down_4": [
+          159,
+          160
+        ],
+        "small_cluster": [
+          343,
+          360
+        ],
+        "persistent_line": [
+          22,
+          450
+        ]
+      }
+    }
+  },
+  "6B03271": {
+    "temporal_mad": {
+      "threshold": 10,
+      "original_marked": 681,
+      "counts": {
+        "up_2": [
+          103,
+          160
+        ],
+        "up_4": [
+          144,
+          160
+        ],
+        "down_2": [
+          116,
+          160
+        ],
+        "down_4": [
+          138,
+          160
+        ],
+        "small_cluster": [
+          260,
+          360
+        ],
+        "persistent_line": [
+          1,
+          450
+        ]
+      }
+    },
+    "global_mad": {
+      "threshold": 6.582276206489764,
+      "original_marked": 702,
+      "counts": {
+        "up_2": [
+          63,
+          160
+        ],
+        "up_4": [
+          127,
+          160
+        ],
+        "down_2": [
+          71,
+          160
+        ],
+        "down_4": [
+          130,
+          160
+        ],
+        "small_cluster": [
+          230,
+          360
+        ],
+        "persistent_line": [
+          17,
+          450
+        ]
+      }
+    },
+    "second_difference": {
+      "threshold": 7.924050469691272,
+      "original_marked": 575,
+      "counts": {
+        "up_2": [
+          68,
+          160
+        ],
+        "up_4": [
+          57,
+          160
+        ],
+        "down_2": [
+          77,
+          160
+        ],
+        "down_4": [
+          44,
+          160
+        ],
+        "small_cluster": [
+          18,
+          360
+        ],
+        "persistent_line": [
+          27,
+          450
+        ]
+      }
+    },
+    "spectral_mad": {
+      "threshold": 4.152344935879906,
+      "original_marked": 661,
+      "counts": {
+        "up_2": [
+          160,
+          160
+        ],
+        "up_4": [
+          160,
+          160
+        ],
+        "down_2": [
+          160,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          360,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "two_axis_consensus": {
+      "threshold": 3.319641753172693,
+      "original_marked": 678,
+      "counts": {
+        "up_2": [
+          150,
+          160
+        ],
+        "up_4": [
+          160,
+          160
+        ],
+        "down_2": [
+          152,
+          160
+        ],
+        "down_4": [
+          159,
+          160
+        ],
+        "small_cluster": [
+          347,
+          360
+        ],
+        "persistent_line": [
+          30,
+          450
+        ]
+      }
+    }
+  },
+  "6C02057": {
+    "temporal_mad": {
+      "threshold": 10,
+      "original_marked": 2494,
+      "counts": {
+        "up_2": [
+          105,
+          160
+        ],
+        "up_4": [
+          125,
+          160
+        ],
+        "down_2": [
+          95,
+          160
+        ],
+        "down_4": [
+          138,
+          160
+        ],
+        "small_cluster": [
+          242,
+          360
+        ],
+        "persistent_line": [
+          4,
+          450
+        ]
+      }
+    },
+    "global_mad": {
+      "threshold": 6.164207218698242,
+      "original_marked": 2837,
+      "counts": {
+        "up_2": [
+          77,
+          160
+        ],
+        "up_4": [
+          91,
+          160
+        ],
+        "down_2": [
+          56,
+          160
+        ],
+        "down_4": [
+          106,
+          160
+        ],
+        "small_cluster": [
+          144,
+          360
+        ],
+        "persistent_line": [
+          27,
+          450
+        ]
+      }
+    },
+    "second_difference": {
+      "threshold": 7.257514171659456,
+      "original_marked": 2164,
+      "counts": {
+        "up_2": [
+          51,
+          160
+        ],
+        "up_4": [
+          81,
+          160
+        ],
+        "down_2": [
+          52,
+          160
+        ],
+        "down_4": [
+          49,
+          160
+        ],
+        "small_cluster": [
+          7,
+          360
+        ],
+        "persistent_line": [
+          22,
+          450
+        ]
+      }
+    },
+    "spectral_mad": {
+      "threshold": 3.237554632533013,
+      "original_marked": 2359,
+      "counts": {
+        "up_2": [
+          160,
+          160
+        ],
+        "up_4": [
+          159,
+          160
+        ],
+        "down_2": [
+          160,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          348,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "two_axis_consensus": {
+      "threshold": 3,
+      "original_marked": 1340,
+      "counts": {
+        "up_2": [
+          153,
+          160
+        ],
+        "up_4": [
+          154,
+          160
+        ],
+        "down_2": [
+          149,
+          160
+        ],
+        "down_4": [
+          159,
+          160
+        ],
+        "small_cluster": [
+          333,
+          360
+        ],
+        "persistent_line": [
+          41,
+          450
+        ]
+      }
+    }
+  },
+  "6C02058": {
+    "temporal_mad": {
+      "threshold": 10,
+      "original_marked": 1937,
+      "counts": {
+        "up_2": [
+          56,
+          160
+        ],
+        "up_4": [
+          117,
+          160
+        ],
+        "down_2": [
+          59,
+          160
+        ],
+        "down_4": [
+          106,
+          160
+        ],
+        "small_cluster": [
+          178,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "global_mad": {
+      "threshold": 4.194642258625398,
+      "original_marked": 1873,
+      "counts": {
+        "up_2": [
+          34,
+          160
+        ],
+        "up_4": [
+          85,
+          160
+        ],
+        "down_2": [
+          22,
+          160
+        ],
+        "down_4": [
+          79,
+          160
+        ],
+        "small_cluster": [
+          121,
+          360
+        ],
+        "persistent_line": [
+          18,
+          450
+        ]
+      }
+    },
+    "second_difference": {
+      "threshold": 5.513032665495498,
+      "original_marked": 1966,
+      "counts": {
+        "up_2": [
+          68,
+          160
+        ],
+        "up_4": [
+          66,
+          160
+        ],
+        "down_2": [
+          70,
+          160
+        ],
+        "down_4": [
+          64,
+          160
+        ],
+        "small_cluster": [
+          37,
+          360
+        ],
+        "persistent_line": [
+          15,
+          450
+        ]
+      }
+    },
+    "spectral_mad": {
+      "threshold": 4.391883848805139,
+      "original_marked": 1845,
+      "counts": {
+        "up_2": [
+          160,
+          160
+        ],
+        "up_4": [
+          160,
+          160
+        ],
+        "down_2": [
+          160,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          357,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "two_axis_consensus": {
+      "threshold": 3.2932143725894587,
+      "original_marked": 1933,
+      "counts": {
+        "up_2": [
+          120,
+          160
+        ],
+        "up_4": [
+          143,
+          160
+        ],
+        "down_2": [
+          126,
+          160
+        ],
+        "down_4": [
+          151,
+          160
+        ],
+        "small_cluster": [
+          296,
+          360
+        ],
+        "persistent_line": [
+          39,
+          450
+        ]
+      }
+    }
+  },
+  "6C02059": {
+    "temporal_mad": {
+      "threshold": 10,
+      "original_marked": 2071,
+      "counts": {
+        "up_2": [
+          117,
+          160
+        ],
+        "up_4": [
+          136,
+          160
+        ],
+        "down_2": [
+          126,
+          160
+        ],
+        "down_4": [
+          147,
+          160
+        ],
+        "small_cluster": [
+          271,
+          360
+        ],
+        "persistent_line": [
+          1,
+          450
+        ]
+      }
+    },
+    "global_mad": {
+      "threshold": 6.814378135755589,
+      "original_marked": 1870,
+      "counts": {
+        "up_2": [
+          54,
+          160
+        ],
+        "up_4": [
+          88,
+          160
+        ],
+        "down_2": [
+          57,
+          160
+        ],
+        "down_4": [
+          108,
+          160
+        ],
+        "small_cluster": [
+          153,
+          360
+        ],
+        "persistent_line": [
+          12,
+          450
+        ]
+      }
+    },
+    "second_difference": {
+      "threshold": 6.898197216761834,
+      "original_marked": 1695,
+      "counts": {
+        "up_2": [
+          63,
+          160
+        ],
+        "up_4": [
+          46,
+          160
+        ],
+        "down_2": [
+          59,
+          160
+        ],
+        "down_4": [
+          42,
+          160
+        ],
+        "small_cluster": [
+          14,
+          360
+        ],
+        "persistent_line": [
+          37,
+          450
+        ]
+      }
+    },
+    "spectral_mad": {
+      "threshold": 3.8324433087940935,
+      "original_marked": 1874,
+      "counts": {
+        "up_2": [
+          160,
+          160
+        ],
+        "up_4": [
+          160,
+          160
+        ],
+        "down_2": [
+          160,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          354,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "two_axis_consensus": {
+      "threshold": 3,
+      "original_marked": 1694,
+      "counts": {
+        "up_2": [
+          152,
+          160
+        ],
+        "up_4": [
+          158,
+          160
+        ],
+        "down_2": [
+          155,
+          160
+        ],
+        "down_4": [
+          159,
+          160
+        ],
+        "small_cluster": [
+          348,
+          360
+        ],
+        "persistent_line": [
+          39,
+          450
+        ]
+      }
+    }
+  },
+  "6C02060": {
+    "temporal_mad": {
+      "threshold": 10,
+      "original_marked": 3010,
+      "counts": {
+        "up_2": [
+          116,
+          160
+        ],
+        "up_4": [
+          139,
+          160
+        ],
+        "down_2": [
+          118,
+          160
+        ],
+        "down_4": [
+          148,
+          160
+        ],
+        "small_cluster": [
+          280,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "global_mad": {
+      "threshold": 6.163775625862846,
+      "original_marked": 2348,
+      "counts": {
+        "up_2": [
+          58,
+          160
+        ],
+        "up_4": [
+          85,
+          160
+        ],
+        "down_2": [
+          59,
+          160
+        ],
+        "down_4": [
+          110,
+          160
+        ],
+        "small_cluster": [
+          153,
+          360
+        ],
+        "persistent_line": [
+          7,
+          450
+        ]
+      }
+    },
+    "second_difference": {
+      "threshold": 6.671321195189014,
+      "original_marked": 2900,
+      "counts": {
+        "up_2": [
+          60,
+          160
+        ],
+        "up_4": [
+          58,
+          160
+        ],
+        "down_2": [
+          52,
+          160
+        ],
+        "down_4": [
+          36,
+          160
+        ],
+        "small_cluster": [
+          33,
+          360
+        ],
+        "persistent_line": [
+          37,
+          450
+        ]
+      }
+    },
+    "spectral_mad": {
+      "threshold": 3.486132192814671,
+      "original_marked": 2839,
+      "counts": {
+        "up_2": [
+          159,
+          160
+        ],
+        "up_4": [
+          160,
+          160
+        ],
+        "down_2": [
+          160,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          360,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "two_axis_consensus": {
+      "threshold": 3,
+      "original_marked": 2278,
+      "counts": {
+        "up_2": [
+          151,
+          160
+        ],
+        "up_4": [
+          158,
+          160
+        ],
+        "down_2": [
+          150,
+          160
+        ],
+        "down_4": [
+          159,
+          160
+        ],
+        "small_cluster": [
+          347,
+          360
+        ],
+        "persistent_line": [
+          36,
+          450
+        ]
+      }
+    }
+  },
+  "6C02107": {
+    "temporal_mad": {
+      "threshold": 10,
+      "original_marked": 4543,
+      "counts": {
+        "up_2": [
+          99,
+          160
+        ],
+        "up_4": [
+          122,
+          160
+        ],
+        "down_2": [
+          84,
+          160
+        ],
+        "down_4": [
+          131,
+          160
+        ],
+        "small_cluster": [
+          234,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "global_mad": {
+      "threshold": 5.654527511000869,
+      "original_marked": 4054,
+      "counts": {
+        "up_2": [
+          78,
+          160
+        ],
+        "up_4": [
+          106,
+          160
+        ],
+        "down_2": [
+          48,
+          160
+        ],
+        "down_4": [
+          112,
+          160
+        ],
+        "small_cluster": [
+          204,
+          360
+        ],
+        "persistent_line": [
+          16,
+          450
+        ]
+      }
+    },
+    "second_difference": {
+      "threshold": 6.118543218602729,
+      "original_marked": 4049,
+      "counts": {
+        "up_2": [
+          58,
+          160
+        ],
+        "up_4": [
+          65,
+          160
+        ],
+        "down_2": [
+          60,
+          160
+        ],
+        "down_4": [
+          55,
+          160
+        ],
+        "small_cluster": [
+          27,
+          360
+        ],
+        "persistent_line": [
+          27,
+          450
+        ]
+      }
+    },
+    "spectral_mad": {
+      "threshold": 3.2521266110948583,
+      "original_marked": 4231,
+      "counts": {
+        "up_2": [
+          160,
+          160
+        ],
+        "up_4": [
+          160,
+          160
+        ],
+        "down_2": [
+          160,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          354,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "two_axis_consensus": {
+      "threshold": 3,
+      "original_marked": 1888,
+      "counts": {
+        "up_2": [
+          148,
+          160
+        ],
+        "up_4": [
+          156,
+          160
+        ],
+        "down_2": [
+          150,
+          160
+        ],
+        "down_4": [
+          158,
+          160
+        ],
+        "small_cluster": [
+          336,
+          360
+        ],
+        "persistent_line": [
+          49,
+          450
+        ]
+      }
+    }
+  },
+  "6C02108": {
+    "temporal_mad": {
+      "threshold": 10,
+      "original_marked": 2133,
+      "counts": {
+        "up_2": [
+          101,
+          160
+        ],
+        "up_4": [
+          135,
+          160
+        ],
+        "down_2": [
+          106,
+          160
+        ],
+        "down_4": [
+          142,
+          160
+        ],
+        "small_cluster": [
+          265,
+          360
+        ],
+        "persistent_line": [
+          2,
+          450
+        ]
+      }
+    },
+    "global_mad": {
+      "threshold": 7.531200352336703,
+      "original_marked": 2018,
+      "counts": {
+        "up_2": [
+          53,
+          160
+        ],
+        "up_4": [
+          80,
+          160
+        ],
+        "down_2": [
+          58,
+          160
+        ],
+        "down_4": [
+          90,
+          160
+        ],
+        "small_cluster": [
+          156,
+          360
+        ],
+        "persistent_line": [
+          7,
+          450
+        ]
+      }
+    },
+    "second_difference": {
+      "threshold": 7.080176212729345,
+      "original_marked": 2160,
+      "counts": {
+        "up_2": [
+          47,
+          160
+        ],
+        "up_4": [
+          69,
+          160
+        ],
+        "down_2": [
+          54,
+          160
+        ],
+        "down_4": [
+          62,
+          160
+        ],
+        "small_cluster": [
+          27,
+          360
+        ],
+        "persistent_line": [
+          28,
+          450
+        ]
+      }
+    },
+    "spectral_mad": {
+      "threshold": 3.4410903690033754,
+      "original_marked": 1954,
+      "counts": {
+        "up_2": [
+          160,
+          160
+        ],
+        "up_4": [
+          160,
+          160
+        ],
+        "down_2": [
+          160,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          347,
+          360
+        ],
+        "persistent_line": [
+          0,
+          450
+        ]
+      }
+    },
+    "two_axis_consensus": {
+      "threshold": 3,
+      "original_marked": 1075,
+      "counts": {
+        "up_2": [
+          157,
+          160
+        ],
+        "up_4": [
+          159,
+          160
+        ],
+        "down_2": [
+          150,
+          160
+        ],
+        "down_4": [
+          160,
+          160
+        ],
+        "small_cluster": [
+          353,
+          360
+        ],
+        "persistent_line": [
+          44,
+          450
+        ]
+      }
+    }
+  }
+}
