@@ -1,0 +1,84 @@
+\newcommand{\appendixgroup}[2]{%
+  \phantomsection
+  \hypertarget{#1}{}
+  \subsection*{#2}
+  \addcontentsline{toc}{subsection}{#2}
+}
+
+\newcommand{\appendixsource}[4]{%
+  \Needspace{8\baselineskip}%
+  \par\medskip\noindent
+  \pdfbookmark[2]{#2}{#1}%
+  \textbf{#2}\enspace\texttt{\detokenize{#3}}\par
+  \VerbatimInput[
+    fontsize=\small,
+    baselinestretch=.92,
+    frame=single,
+    framesep=4pt,
+    rulecolor=\color{FrameEdge},
+    fillcolor=\color{PaperGray},
+    xleftmargin=2.1em,
+    numbers=left,
+    firstnumber=1,
+    numbersep=6pt,
+    breaklines=true,
+    breakanywhere=true,
+    breakautoindent=false,
+    breakindent=1.1em
+  ]{#4/#3}%
+}
+
+\clearpage
+\section*{附录\quad 完整代码}
+\phantomsection
+\addcontentsline{toc}{section}{附录　完整代码}
+\noindent
+\hyperlink{appendix-q1}{A 光谱重建}\qquad
+\hyperlink{appendix-q2}{B 工艺与时差}\qquad
+\hyperlink{appendix-q3}{C 烟气预测}\qquad
+\hyperlink{appendix-build}{D 制图与编译}
+
+本附录按三问列出论文工程内的完整源码，含数据读取、筛查、补值、绘图、验证和比较试验。代码边上的数字为原文件行号。PDF 书签可跳转到各个脚本。输入工作簿、冻结掩码、参数和复算命令见对应源码目录。
+
+\appendixgroup{appendix-q1}{A\quad 第一问：光谱清洗与重建}
+\appendixsource{a1}{A.1 数据读取与曲面重建}{q1_reconstruct.py}{代码}
+\appendixsource{a2}{A.2 留点误差与峰形验证}{q1_validation.py}{代码}
+\appendixsource{a3}{A.3 人工异常注入核验}{q1_injection.py}{代码}
+\appendixsource{a4}{A.4 曲面分轴留点核验}{q1_surface_checks.py}{代码}
+\appendixsource{a5}{A.5 验证图绘制}{q1_validation_plot.py}{代码}
+\appendixsource{a6}{A.6 严格筛查与补值选型}{strict_study.py}{代码/复算/第一问/严格筛查与补值选型}
+\appendixsource{a7}{A.7 宽缺口盲测}{q1_wide.py}{代码/复算/第一问}
+\appendixsource{a8}{A.8 检测器等预算对照}{compare_detectors.py}{代码/复算/第一问}
+\appendixsource{a9}{A.9 异常检测方法对照}{compare_detection.py}{代码/复算/第一问/异常检测与补值新方法}
+\appendixsource{a10}{A.10 补值方法对照}{compare_repairs.py}{代码/复算/第一问/异常检测与补值新方法}
+\appendixsource{a11}{A.11 局部与全局二次曲面比较}{compare_quadratic.py}{代码/复算/第一问/二次曲面补值对照}
+\appendixsource{a12}{A.12 函数切片与物理一致性比较}{compare_physics_rank.py}{代码/复算/第一问/三种函数交叉验证}
+
+\clearpage
+\appendixgroup{appendix-q2}{B\quad 第二问：工艺信号与响应时差}
+\appendixsource{b1}{B.1 主筛查与形态标记}{q2_primary_screen.py}{代码/二三问}
+\appendixsource{b2}{B.2 严格遮蔽与缺口模板}{mask_all.py}{代码/二三问/补值复算}
+\appendixsource{b3}{B.3 分炉盲测与补值准入}{blind_repair.py}{代码/二三问/补值复算}
+\appendixsource{b4}{B.4 细分条件及回填}{targeted_repair.py}{代码/二三问/补值复算}
+\appendixsource{b5}{B.5 锚点风险筛查}{risk_gate.py}{代码/二三问/补值复算}
+\appendixsource{b6}{B.6 长缺口边缘验证}{validate_gap_edges.py}{代码/二三问/补值复算}
+\appendixsource{b7}{B.7 补值模型计算核}{repair_kernels.py}{代码/二三问/补值复算}
+\appendixsource{b8}{B.8 六类曲线、排放与事件配对}{q2_process.py}{代码/二三问}
+\appendixsource{b9}{B.9 工艺连续化基线}{q2_curves.py}{代码/复算/第二问}
+\appendixsource{b10}{B.10 工艺清洗与插值对照}{compare_q2.py}{代码/复算/第二问}
+\appendixsource{b11}{B.11 时差窗口复算}{q2_delay.py}{代码/二三问/第三问联合复算/资料/代码}
+
+\clearpage
+\appendixgroup{appendix-q3}{C\quad 第三问：实时烟气预测}
+\appendixsource{c1}{C.1 因果光谱与跨炉模型组合}{q3_ensemble.py}{代码/二三问}
+\appendixsource{c2}{C.2 光谱特征与留炉预测基线}{q3_model.py}{代码/二三问/第三问联合复算/资料/代码}
+\appendixsource{c3}{C.3 历史窗口与时差对照}{range_lag.py}{代码/二三问/第三问联合复算/范围}
+\appendixsource{c4}{C.4 本炉时序与光谱残差}{forecast_local.py}{代码/二三问/第三问联合复算}
+\appendixsource{c5}{C.5 首点与短窗口预测}{forecast_startup.py}{代码/二三问/第三问联合复算}
+\appendixsource{c6}{C.6 十折及双留炉核验}{rank_heat_models.py}{代码/二三问/第三问联合复算}
+\appendixsource{c7}{C.7 固定测试炉模型对照}{compare_fixed_heat.py}{代码/二三问/第三问联合复算}
+
+\clearpage
+\appendixgroup{appendix-build}{D\quad 论文图表与 PDF 构建}
+\appendixsource{d1}{D.1 指标表及预测图生成}{make_paper_tables.py}{代码/二三问}
+\appendixsource{d2}{D.2 PDF 编译与校验}{build_pdf.py}{.}

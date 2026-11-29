@@ -2,7 +2,7 @@
 \documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
 
 \usepackage[margin=24mm,headheight=15pt]{geometry}
-\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,caption,fancyhdr,xcolor,listings}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,caption,fancyhdr,xcolor,fvextra,needspace}
 \usepackage[numbib,nottoc,notlof,notlot,notindex]{tocbibind}
 \usepackage[hidelinks,unicode]{hyperref}
 
@@ -34,14 +34,14 @@
 \definecolor{PlaceholderText}{HTML}{53606D}
 \definecolor{FrameEdge}{HTML}{AAB7C2}
 \definecolor{PaperGray}{HTML}{F3F6F8}
-\definecolor{CodeKeyword}{HTML}{14466B}
 
-% 首页信息。摘要先列第一问，全文定稿后再统一填写。
+% 首页信息。参赛编号按团队确认后填写。
 \newcommand{\TeamNumber}{}
 \newcommand{\PaperTitle}{}
 \newcommand{\PaperAbstract}{%
 针对问题一，本文利用十炉火焰光谱建立异常识别、缺口补值和连续重建流程。先在对数域扣除帧级共同亮度，以五类稳健判据的并集遮蔽候选点，并标记饱和读数。再按缺口类型采用邻谱岭回归、同炉相似帧或八个谱形基底，补齐原生时波网格后用对数域双线性插值重建十炉曲面。十炉共筛出 185\,779 个候选点。五炉用于选型，另五炉的 12\,640 个实测留点用于独立检验，补值平均绝对百分比误差为 1.99\%，中位数为 1.07\%。粗网格留点中，双线性插值将目标谱带误差的第 90 百分位数从 71.77\% 降至 70.74\%。窄谱带内，前后帧支持的孤立峰顶采用邻谱校正，峰顶留点中有 99.35\% 的相对误差不超过 10\%。\par
-针对问题二，从累计吹氧的更新事件重建氧量与流量，分别重建 CO$_2$ 和 CO 的瞬时与累计信号。按标称时轴及附件 5 的替代时轴报告耗氧、排放和开吹等效时差，并说明两种烟气计量口径。%
+针对问题二，以多证据分段筛查为主、物理旁证复核为辅，遮蔽 $4\,415$ 个候选读数。五炉选型、五炉独立遮蔽检验后，按缺口类型补入 $4\,063$ 个读数，并在有支撑的段内重建六类工艺曲线。累计吹氧量与 CO 瞬时流量在十炉中均呈正秩相关。按供氧事件配对，CO 在低、中、高流量组的时差中位数为 29.25、7.75 和 6.25 s，CO$_2$ 未呈单调变化。\par
+针对问题三，以发布时刻之前的火焰光谱预测 10 s 后的烟气信号。使用九个训练炉构建并组合单炉模型，十轮均留出一整炉。仅用光谱及炉程残差补偿时，CO$_2$、CO 绝对误差不超过 2 的比例分别为 64.95\% 和 41.56\%；当前烟气读数可用时，联合模型分别为 98.38\% 和 94.30\%。%
 }
 \newcommand{\PaperKeywords}{}
 
@@ -64,16 +64,6 @@
   \captionof{figure}{#3}
   \end{minipage}\par\smallskip
 }
-\lstdefinestyle{appendixcode}{
-  basicstyle=\small\ttfamily,lineskip=-.9pt,aboveskip=4pt,belowskip=4pt,
-  keywordstyle=\color{CodeKeyword},
-  numbers=left,numberstyle=\scriptsize\color{PlaceholderText},numbersep=7pt,
-  stepnumber=1,frame=single,rulecolor=\color{FrameEdge},
-  backgroundcolor=\color{PaperGray},xleftmargin=1.8em,xrightmargin=.4em,
-  breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,
-  aboveskip=5pt,belowskip=8pt
-}
-
 \begin{document}
 \thispagestyle{cover}
 \pdfbookmark[0]{摘要页}{summary}
@@ -122,9 +112,9 @@
 \begingroup\zihao{-4}\rmfamily\setlength{\baselineskip}{16.5pt}
 针对问题一，先扣除整帧亮度，再沿时间和波长找出可疑点。按缺口用实测盲测选补法，补齐后重建连续光谱。
 
-针对问题二，累计氧量本来就会阶梯式更新，烟气的短尖刺则要看它是否很快回落。先区分计量更新和可疑跳变，再重建六条过程曲线，比较不同吹氧阶段的烟气变化和响应时差。
+{\interlinepenalty=10000\relax 针对问题二，先用计量节律和变化形态筛出可疑区间，结合耗氧与光谱复核，再统一遮蔽。按实际缺口形状布置留炉盲测，选定补法后重建六类工艺曲线。以氧枪流量变化为起点，比较不同供氧强度下的烟气响应时差。\par}
 
-针对问题三，炉口火焰先被观测到，烟气随后才到达采样点。拟用前两问的连续光谱和等效时差对齐信号，从当时已经取得的光谱预测后续烟气，再按炉次核验。
+针对问题三，用第一问的相对谱形提取光谱特征，用第二问的时差选定可用的历史观测。先估计 10 s 后的烟气流量。能读到本炉当前烟气时，以本炉趋势为基准，再用其他炉的涨跌和光谱修正。用整炉留出和同炉对照检验预测。
 \par\endgroup
 
 \inlinefigure{.99\linewidth}{problem-workflow.pdf}{our work\label{fig:b-workflow}}
@@ -135,7 +125,7 @@
 
 \textbf{假设二：} 扣除帧级亮度后，同炉谱形在局部波长上连续，可用相似帧和低维谱形估计缺口。相邻原生节点之间用分片双线性近似。Wien 比值检验假定仪器的波长响应在同炉比较时固定。
 
-\textbf{假设三：} 累计吹氧量在正常记录区间内不减。烟气列按题面物理量解释为瞬时体积流量，与累计排放量分开计算。
+\textbf{假设三：} 累计吹氧量在正常记录区间内不减。烟气列按题面解释为瞬时体积流量。累计排放在有效子区间内积分；附件 5 另按 1.0 s 时轴对照。
 
 \textbf{假设四：} 分析炉口和烟气之间的时序关系时，区分采样时标、设备输运和可能的工艺影响。实时预测仅使用预测发布前可获得的信息，按炉次划分验证数据。
 
@@ -156,7 +146,10 @@ $Y$ & 对数光强 \\
 $I(t,\lambda)$ & 连续光谱曲面 \\
 $V(t),\ F(t)$ & 累计吹氧量（m$^3$）、氧枪流量（m$^3$/s） \\
 $g_c(t),\ E_c(t)$ & 气体 \(c\) 的瞬时流量、累计排放量 \\
-$\tau_c$ & 气体 \(c\) 的开吹等效时差（s） \\
+$\tau_c$ & 气体 \(c\) 的事件响应时差（s） \\
+$\mathcal I_c$ & 气体 \(c\) 有连续数据支撑的时间区间 \\
+$h,\ w_h$ & 炉次及其单炉预测模型的集成权重 \\
+$L$ & 从预测发布到目标时刻的提前量（s） \\
 \bottomrule[1.05pt]
 \end{tabularx}
 \end{center}
@@ -178,7 +171,7 @@ $\tau_c$ & 气体 \(c\) 的开吹等效时差（s） \\
 \input{q2.tex}
 
 \subsection{问题三的模型建立与求解}
-\todo{待补充。}
+\input{q3.tex}
 
 \section{灵敏度分析}
 \subsection{问题一的时间筛查阈值}
@@ -221,14 +214,22 @@ $\kappa$ & 并集候选点 & 被标记的持续峰代理 \\
 
 波长两端的 720 个盲测点缺少双侧锚点。加入谱形基底后，该组的误差中位数和 P90 分别从 6.41\% 和 30.97\% 降至 3.32\% 和 13.79\%，整体 P90 由 5.14\% 降至 4.73\%。
 
+\subsection{问题二、三的灵敏度}
+\input{sensitivity-q23.tex}
+
 \section{模型推广与评价}
 \subsection{问题一的模型评价}
 五类判据的并集将候选筛查与补值分开，27\,616\,099 个未遮蔽且未饱和的实测格点保持原值。按缺口分配补法在独立盲测中降低了误差。对数域双线性曲面通过已确定的网格节点，任一单元内的估计位于四角光强范围内。
 
 短时平滑峰容易触发筛查。7\,200 个模拟短峰控制点中有 5\,071 个被标记，孤立峰顶用邻谱校正前需由前后帧实测支持。整带遮蔽时，补值仍有较大的净峰面积误差。波长端部和超出已验证尺度的缺口也受锚点数量限制。粗网格留点误差可衡量重建的稳定性，0.5 秒采样间隔内的快速变化仍需更密的观测。
 
+\subsection{问题二与问题三的模型评价}
+问题二的同形盲测和留炉设计将候选定位、补值与独立验收分开。352 个读数仍为空白，保形插值和排放积分遇到这些区间分段计算。时差配对依赖明显的工况改变；部分流量组样本少，需联合阀门动作和分析仪时间戳核验。
+
+问题三按整炉验证，能检查跨炉的幅值及时序差异。当烟气读数尚未到达时，模型可由实时光谱给出预测；联合工况的较高精度依赖当前或近期烟气。未来波动较强的炉段仍受传感链路时延、采样频率和训练炉样本数量限制。
+
 \subsection{改进与推广}
-有独立的曝光、标定和温度记录时，可联合核对帧级突跳、谱峰和宽带背景。跨炉查询可在共同波长区间 340.535 至 1023.303 nm 进行，并随读数保留饱和、遮蔽和补值标记。将光谱曲面用于第三问的实时预测时，应限制输入为当时已到达的观测，重新验证单侧筛查和补值的误差。
+有独立的曝光、标定和温度记录时，可联合核对帧级突跳、谱峰和宽带背景。跨炉查询可在共同波长区间 340.535 至 1023.303 nm 进行，并随读数保留饱和、遮蔽和补值标记。可增加有完整仪表日志的炉次，以同步阀门事件与烟气响应校准时差，冻结时轴和跨炉权重后在新炉盲验。
 
 \renewcommand{\refname}{参考文献}
 \begingroup\small
@@ -240,65 +241,15 @@ Fritsch F N, Butland J. A method for constructing local monotone piecewise cubic
 \href{https://doi.org/10.1137/0905021}{doi:10.1137/0905021}.
 \bibitem{official} 亚太杯数学建模竞赛组委会. B 题英文题面与附件 1--10（附件 1 采用更正版）.
 \bibitem{an} An J, et al. A physics-aware and interpretable framework for predicting cumulative decarburization in basic oxygen furnace (BOF) steelmaking. \textit{Applied Sciences}, 2026, 16(6), 3059. \href{https://doi.org/10.3390/app16063059}{doi:10.3390/app16063059}.
+\bibitem{katt} Kattenbelt C, Roffel B. Dynamic modeling of the main blow in basic oxygen steelmaking using measured step responses. \textit{Metallurgical and Materials Transactions B}, 2008, 39: 764--769.
+\bibitem{chen} Chen H, et al. Accurate measurements of carbon monoxide in humid air using cavity ring-down spectroscopy. \textit{Atmospheric Measurement Techniques}, 2013, 6: 1031--1040. \href{https://doi.org/10.5194/amt-6-1031-2013}{doi:10.5194/amt-6-1031-2013}.
+\bibitem{aubinet} Aubinet M, et al. Dimensioning IRGA gas sampling systems: laboratory and field experiments. \textit{Atmospheric Measurement Techniques}, 2016, 9: 1361--1367. \href{https://doi.org/10.5194/amt-9-1361-2016}{doi:10.5194/amt-9-1361-2016}.
+\bibitem{eichinger} Eichinger B, Kirch C. A MOSUM procedure for the estimation of multiple random change points. \textit{Bernoulli}, 2018, 24(1): 526--564. \href{https://doi.org/10.3150/16-BEJ887}{doi:10.3150/16-BEJ887}.
 \bibitem{scipy-spline}
 SciPy. \textit{RectBivariateSpline}.
 \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.RectBivariateSpline.html}{SciPy API Reference}.
 \end{thebibliography}
 \endgroup
 
-\section*{附录\quad 代码}
-\phantomsection
-\addcontentsline{toc}{section}{附录　代码}
-\noindent\small
-\hyperlink{appendix-read}{A.1 数据读取}\quad
-\hyperlink{appendix-clean}{A.2 异常处理与补全}\quad
-\hyperlink{appendix-build}{A.3 曲面重建与核验}
-\normalsize
-
-\subsection*{\texorpdfstring{\hypertarget{appendix-read}{A.1 数据读取与核对}}{A.1 数据读取与核对}}
-\addcontentsline{toc}{subsection}{A.1 数据读取与核对}
-\lstinputlisting[style=appendixcode,language=Python,firstline=27,lastline=39,firstnumber=27]{代码/q1_reconstruct.py}
-
-\subsection*{\texorpdfstring{\hypertarget{appendix-clean}{A.2 异常处理与缺失补全}}{A.2 异常处理与缺失补全}}
-\addcontentsline{toc}{subsection}{A.2 异常处理与缺失补全}
-在各判据给出布尔掩码后，保留可用的原始读数并重算帧级共同亮度。下列代码的 \texttt{flags} 为五类判据掩码，\texttt{raw} 为原光强矩阵。
-\begin{lstlisting}[style=appendixcode,language=Python]
-candidate = np.logical_or.reduce(flags, axis=0)
-saturated = raw >= 65535
-observed = np.isfinite(raw) & ~(candidate | saturated)
-y = np.log1p(np.where(observed, raw, np.nan))
-level = np.nanmedian(y, axis=1)
-relative = y - level[:, None]
-\end{lstlisting}
-同炉相似帧与邻谱岭回归共用已筛选的左右锚点。\texttt{anchor} 为参考帧锚点矩阵，\texttt{target} 为其目标通道，\texttt{query} 为待补帧锚点。相似帧法对齐后取九帧的中位数。
-\begin{lstlisting}[style=appendixcode,language=Python]
-diff = query - anchor
-offset = diff.mean(axis=1)
-distance = np.mean((diff - offset[:, None]) ** 2, axis=1)
-distance += 0.04 * offset ** 2
-nearest = np.argpartition(distance, 8)[:9]
-analogue = np.median(target[nearest] + offset[nearest])
-\end{lstlisting}
-\begin{samepage}
-岭回归用中心化的锚点估计目标通道。
-\begin{lstlisting}[style=appendixcode,language=Python]
-center = anchor.mean(axis=0)
-x = anchor - center
-gram = x.T @ x
-rho = max(1e-5, 0.04 * np.trace(gram) / gram.shape[0])
-gram += rho * np.eye(gram.shape[0])
-coef = np.linalg.solve(gram, x.T @ (target - target.mean()))
-ridge = target.mean() + (query - center) @ coef
-\end{lstlisting}
-\end{samepage}
-
-\subsection*{\texorpdfstring{\hypertarget{appendix-build}{A.3 曲面重建与验证}}{A.3 曲面重建与验证}}
-\addcontentsline{toc}{subsection}{A.3 曲面重建与验证}
-\lstinputlisting[style=appendixcode,language=Python,firstline=143,lastline=151,firstnumber=143]{代码/q1_reconstruct.py}
-验证时将预先留出的实测值与同位置的补值比较。
-\begin{lstlisting}[style=appendixcode,language=Python]
-relative_error = 100.0 * np.abs(estimate - truth) / truth
-mean_error = relative_error.mean()
-median_error, p90_error = np.percentile(relative_error, [50, 90])
-\end{lstlisting}
+\input{appendix-code.tex}
 \end{document}
