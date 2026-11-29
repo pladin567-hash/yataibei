@@ -1,0 +1,20 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering\small
+\captionof{table}{十炉留出的数值预测精度}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+方法 & CO$_2$ 命中（\%） & CO$_2$ MAE & CO 命中（\%） & CO MAE \\
+\midrule
+炉程基线 & 65.05 & 2.003 & 41.14 & 4.867 \\
+单炉树等权 & 36.46 & 3.601 & 13.95 & 9.012 \\
+单炉树加权 & 37.43 & 3.490 & 16.18 & 8.354 \\
+炉程与光谱残差 & 64.95 & 1.975 & 41.56 & 4.869 \\
+联合：当前烟气 & 98.38 & 0.376 & 94.30 & 0.735 \\
+联合：烟气早 5 s & 95.91 & 0.595 & 84.08 & 1.148 \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize 当前工况 CO$_2$ 与 CO 分别评分 12689、9827 点，烟气早 5 s 的工况为 12589、9727 点。}
+\end{minipage}
+\end{center}
